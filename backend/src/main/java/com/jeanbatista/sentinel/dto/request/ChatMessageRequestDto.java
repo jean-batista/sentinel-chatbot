@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.domain.dto.request;
+package com.jeanbatista.sentinel.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

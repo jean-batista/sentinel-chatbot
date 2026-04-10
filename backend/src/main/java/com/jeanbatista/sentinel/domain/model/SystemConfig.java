@@ -1,5 +1,6 @@
 package com.jeanbatista.sentinel.domain.model;
 
+import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,7 +24,7 @@ public class SystemConfig {
     private UUID id;
 
     @Column(name = "config_key", nullable = false, unique = true, length = 100)
-    private String configKey;
+    private SystemConfigKey configKey;
 
     @Column(name = "config_value", nullable = false, columnDefinition = "TEXT")
     private String configValue;

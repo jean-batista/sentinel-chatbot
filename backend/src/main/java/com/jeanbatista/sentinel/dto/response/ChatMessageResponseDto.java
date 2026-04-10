@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.domain.dto.response;
+package com.jeanbatista.sentinel.dto.response;
 
 import com.jeanbatista.sentinel.domain.enums.MessageRole;
 

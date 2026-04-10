@@ -40,6 +40,76 @@ src/main/java/com/jeanbatista/sentinel
 └── security/               # Componentes específicos de JWT e Filtros
 ```
 
+```
+> com.jeanbatista.sentinel
+    > configs
+        SecurityConfig.java
+        OpenApiConfig.java
+        CorsConfig.java
+        HardwareConfig.java
+    > controllers
+        ChatController.java
+        AuthController.java
+        HardwareController.java
+        SystemConfigController.java
+    > service
+        ChatService.java
+        AuthService.java
+        UserService.java
+        HardwareTelemetryService.java
+        SystemConfigService.java
+    > providers     
+        > hardware 
+            HardwareProvider.java (Interface)
+            LinuxNvidiaProvider.java
+            WindowsNvidiaProvider.java
+            LinuxAmdProvider.java
+            WindowsAmdProvider.java
+            GenericCpuProvider.java
+    > security
+        JwtTokenFilter.java
+        JwtTokenProvider.java
+    > data.dto
+        > Request
+            ChatMessageRequestDto.java (record)
+            UserCredentialsRequestDto.java (record)
+            SystemConfigRequestDto.java (record)
+        > Response
+            ChatMessageResponseDto.java (record)
+            ChatResponseDto.java (record)
+            UserAuthInfoResponseDto.java (record)
+            HardwareMetricsResponseDto.java (record)
+            SystemConfigResponseDto.java (record)
+    > mappers
+        ChatMessageMapper.java (Interface)
+        ChatMapper.java (Interface)
+        HardwareMapper.java (Interface)
+        SystemConfigMapper.java (Interface)
+    > model
+        Chat.java
+        ChatMessage.java
+        User.java
+        SystemConfig.java
+    > enums
+        MessageRole.java
+        UserRole.java
+        SystemConfigKey.java
+    > repositories
+        ChatRepository.java (Interface)
+        ChatMessageRepository.java (Interface)
+        UserRepository.java (Interface)
+        SystemConfigRepository.java (Interface)
+> resources
+    > db
+        > migration
+            V1__Create_User_And_Chat_Structure.sql
+            V2__Create_System_Config_Table.sql
+            V3__Insert_Default_System_Configs.sql
+    application.yml
+    application-dev.yml
+    application-prod.yml
+```
+
 ## 🏗️ Esquema Detalhado de Classes
 
 ### 🗝️ Core Domain (Models)

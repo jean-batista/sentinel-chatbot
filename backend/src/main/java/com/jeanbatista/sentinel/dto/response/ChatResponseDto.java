@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.domain.dto.response;
+package com.jeanbatista.sentinel.dto.response;
 
 import java.time.LocalDateTime;
 import java.util.List;
