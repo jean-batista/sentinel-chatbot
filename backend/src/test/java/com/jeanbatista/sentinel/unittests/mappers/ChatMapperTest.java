@@ -26,7 +26,7 @@ public class ChatMapperTest {
     @DisplayName(value = "Should map Chat entity to ChatResponseDto")
     void shouldMapChatEntityToChatResponseDto() {
         // Given
-        Chat entity = ChatMocks.mockEntity("Spring Boot", true, null, new ArrayList<>());
+        Chat entity = ChatMocks.mockEntity("Spring Boot", true, null, new ArrayList<>(), false);
 
         // Then
         ChatResponseDto dto = mapper.toDto(entity);

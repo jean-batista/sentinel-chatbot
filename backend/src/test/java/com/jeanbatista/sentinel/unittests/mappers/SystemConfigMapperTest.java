@@ -30,7 +30,7 @@ public class SystemConfigMapperTest {
     @DisplayName(value = "Should map SystemConfig entity to SystemConfigResponseDto")
     void shouldMapSystemConfigEntityToSystemConfigResponseDto() {
         // Given
-        SystemConfig entity = SystemConfigMocks.mockEntity(SystemConfigKey.ACTIVE_MODEL, "value");
+        SystemConfig entity = SystemConfigMocks.mockEntity(SystemConfigKey.ACTIVE_MODEL, "value", false);
 
         // Then
         SystemConfigResponseDto dto = mapper.toDto(entity);

@@ -32,7 +32,7 @@ public class ChatMessageMapperTest {
     void shouldMapChatMessageEntityToChatMessageResponseDto() {
 
         // Given
-        ChatMessage entity = ChatMessageMocks.mockEntity("content", MessageRole.USER, null);
+        ChatMessage entity = ChatMessageMocks.mockEntity("content", MessageRole.USER, null, false);
 
         // Then
         ChatMessageResponseDto dto = mapper.toDto(entity);

@@ -12,8 +12,8 @@ import java.util.UUID;
 
 public class ChatMocks {
 
-    public static Chat mockEntity(String title, boolean active, User user, List<ChatMessage> messages) {
-        UUID id = UUID.randomUUID();
+    public static Chat mockEntity(String title, boolean active, User user, List<ChatMessage> messages, boolean nullId) {
+        UUID id = nullId ? null : UUID.randomUUID();
         LocalDateTime now = LocalDateTime.now();
         return Chat.builder()
                 .id(id)
@@ -25,8 +25,8 @@ public class ChatMocks {
                 .build();
     }
 
-    public static ChatResponseDto mockResponseDto(String title, List<ChatMessageResponseDto> messages) {
-        UUID id = UUID.randomUUID();
+    public static ChatResponseDto mockResponseDto(String title, List<ChatMessageResponseDto> messages, boolean nullId) {
+        UUID id = nullId ? null : UUID.randomUUID();
         LocalDateTime now = LocalDateTime.now();
         return new ChatResponseDto(id, title, now, messages);
     }

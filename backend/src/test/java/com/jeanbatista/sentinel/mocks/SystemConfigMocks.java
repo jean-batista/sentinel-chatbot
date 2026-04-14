@@ -10,8 +10,8 @@ import java.util.UUID;
 
 public class SystemConfigMocks {
 
-    public static SystemConfig mockEntity(SystemConfigKey configKey, String configValue) {
-        UUID id = UUID.randomUUID();
+    public static SystemConfig mockEntity(SystemConfigKey configKey, String configValue, boolean nullId) {
+        UUID id = nullId ? null : UUID.randomUUID();
         LocalDateTime now = LocalDateTime.now();
         return SystemConfig.builder()
                 .id(id)

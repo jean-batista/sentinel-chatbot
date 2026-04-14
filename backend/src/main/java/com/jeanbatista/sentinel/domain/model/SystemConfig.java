@@ -23,6 +23,7 @@ public class SystemConfig {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "config_key", nullable = false, unique = true, length = 100)
     private SystemConfigKey configKey;
 
