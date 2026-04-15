@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.integrationtests.repositories;
+package com.jeanbatista.sentinel.integrationtests.domain.repositories;
 
 import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import com.jeanbatista.sentinel.domain.model.SystemConfig;

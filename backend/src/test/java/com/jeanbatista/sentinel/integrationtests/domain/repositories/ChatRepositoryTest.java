@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.integrationtests.repositories;
+package com.jeanbatista.sentinel.integrationtests.domain.repositories;
 
 import com.jeanbatista.sentinel.domain.model.Chat;
 import com.jeanbatista.sentinel.domain.model.User;
