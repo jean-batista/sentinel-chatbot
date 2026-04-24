@@ -5,6 +5,7 @@ import com.jeanbatista.sentinel.security.JwtTokenProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -60,7 +61,10 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
                         authorize -> authorize
-                                .requestMatchers("/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/actuator/info", "/actuator/info/").permitAll()
+                                .requestMatchers("/actuator/**", "/actuator/**").hasRole("ADMIN")
+                                .anyRequest().authenticated()
                 )
                 .cors(cors -> {})
                 .build();

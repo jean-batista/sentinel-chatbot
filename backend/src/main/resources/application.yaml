@@ -22,3 +22,16 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: always
+  info:
+    java:
+      enabled: true
+    os:
+      enabled: true
