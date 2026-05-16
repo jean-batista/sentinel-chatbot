@@ -4,7 +4,9 @@ import com.jeanbatista.sentinel.domain.enums.UserRole;
 import com.jeanbatista.sentinel.domain.model.Chat;
 import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.dto.request.UserCredentialsRequestDto;
+import com.jeanbatista.sentinel.dto.request.UserInfoRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
+import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -37,6 +39,11 @@ public class UserMocks {
         return new UserCredentialsRequestDto(username, password);
     }
 
+    public static UserInfoRequestDto mockRequestDto(
+            String firstName, String lastName, String birthDate, String username, String password) {
+        return new UserInfoRequestDto(firstName, lastName, LocalDate.parse(birthDate), username, password);
+    }
+
     public static UserAuthInfoResponseDto mockResponseDto(String fullName, String username, boolean nullId) {
         UUID id = nullId ? null : UUID.randomUUID();
         Set<UserRole> roles = new HashSet<>(List.of(UserRole.ROLE_ADMIN, UserRole.ROLE_USER));
@@ -44,7 +51,15 @@ public class UserMocks {
         return new UserAuthInfoResponseDto(id, fullName, username, roles, token);
     }
 
-    private static String generateRandomToken(String username) {
+    public static UserInfoResponseDto mockResponseDto(String fullName, String username, String birthDate,
+                                                      boolean active, boolean nullId) {
+        UUID id = nullId ? null : UUID.randomUUID();
+        Set<UserRole> roles = new HashSet<>(List.of(UserRole.ROLE_ADMIN, UserRole.ROLE_USER));
+        LocalDateTime createdAt = LocalDateTime.now();
+        return new UserInfoResponseDto(id, fullName, username, LocalDate.parse(birthDate), roles, createdAt, active);
+    }
+
+    public static String generateRandomToken(String username) {
         String user = username != null ? username : "usuario_teste";
         long iat = Instant.now().getEpochSecond();
         long exp = Instant.now().plusSeconds(3600).getEpochSecond(); // Expira em 1 hora
