@@ -5,6 +5,8 @@ security:
       expire-length: ${JWT_TOKEN_EXPIRE_LENGTH}
 server:
   port: 8080
+  error:
+    include-stacktrace: never
 spring:
   application:
     name: sentinel-backend

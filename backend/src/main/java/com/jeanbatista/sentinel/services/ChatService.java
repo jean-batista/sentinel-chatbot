@@ -10,8 +10,11 @@ import com.jeanbatista.sentinel.domain.repositories.ChatRepository;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.response.ChatMessageResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
+import com.jeanbatista.sentinel.dto.response.ChatSummaryResponseDto;
 import com.jeanbatista.sentinel.exceptions.BusinessException;
+import com.jeanbatista.sentinel.exceptions.InactiveChatException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
+import com.jeanbatista.sentinel.mappers.ChatMapper;
 import com.jeanbatista.sentinel.mappers.ChatMessageMapper;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -45,6 +48,9 @@ public class ChatService {
     
     @Autowired
     private SystemConfigService systemConfigService;
+
+    @Autowired
+    private ChatMapper chatMapper;
     
     @Autowired
     private ChatMessageMapper chatMessageMapper;
@@ -73,7 +79,11 @@ public class ChatService {
                 .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
 
         if (!chat.getUser().getId().equals(userId)) {
-            throw new BusinessException("Access denied: This chat does not belong to you");
+            throw new ResourceNotFoundException("Chat not found");
+        }
+
+        if(!chat.getActive()) {
+            throw new InactiveChatException("Chat deactivated");
         }
 
         ChatMessage userMsg = ChatMessage.builder()
@@ -110,7 +120,11 @@ public class ChatService {
                 .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
 
         if (!chat.getUser().getId().equals(userId)) {
-            throw new BusinessException("Access denied");
+            throw new ResourceNotFoundException("Chat not found");
+        }
+
+        if(!chat.getActive()) {
+            throw new InactiveChatException("Chat deactivated");
         }
 
         List<ChatMessageResponseDto> messages = chatMessageRepository.findAllByChatIdOrderByCreatedAtAsc(chatId)
@@ -121,13 +135,24 @@ public class ChatService {
         return new ChatResponseDto(chat.getId(), chat.getTitle(), chat.getCreatedAt(), messages);
     }
 
+    @Transactional(readOnly = true)
+    public List<ChatSummaryResponseDto> findActiveChatsByUserId(UUID userId) {
+        List<Chat> list = chatRepository.findAllByUserIdAndActiveTrueOrderByCreatedAtDesc(userId);
+        return list.stream().filter(Chat::getActive)
+                .map(chat -> chatMapper.toSummaryDto(chat)).toList();
+    }
+
     @Transactional
     public void updateChatTitle(UUID chatId, UUID userId, String newTitle) {
         Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new ResourceNotFoundException("Chat não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
 
         if (!chat.getUser().getId().equals(userId)) {
-            throw new BusinessException("Access denied: You do not have permission to edit this chat");
+            throw new ResourceNotFoundException("Chat not found");
+        }
+
+        if(!chat.getActive()) {
+            throw new InactiveChatException("Chat deactivated");
         }
 
         if (newTitle == null || newTitle.isBlank()) {
@@ -145,7 +170,11 @@ public class ChatService {
                 .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
 
         if (!chat.getUser().getId().equals(userId)) {
-            throw new BusinessException("Access denied: You do not have permission to disable this chat");
+            throw new ResourceNotFoundException("Chat not found");
+        }
+
+        if(!chat.getActive()) {
+            throw new InactiveChatException("Chat deactivated");
         }
 
         chat.setActive(false);

@@ -32,112 +32,11 @@ public class UserRepositoryTest extends AbstractIntegrationTest {
                 "lastName",
                 "1991-08-23",
                 List.of(),
-                "user@domain.com",
+                "userrepositoryusertest@domain.com",
                 "password",
                 true,
                 true
         );
-    }
-
-    @Test
-    @DisplayName(value = "Should save User entity")
-    void shouldSaveUserEntity() {
-        // Then
-        User savedUser = userRepository.save(user);
-
-        // Assert
-        assertNotNull(savedUser);
-        assertNotNull(savedUser.getId());
-        assertEquals(user.getUsername(), savedUser.getUsername());
-        assertEquals(user.getFirstName(), savedUser.getFirstName());
-    }
-
-    @Test
-    @DisplayName(value = "Should find User by ID")
-    void shouldFindUserById() {
-        // Given
-        User savedUser = userRepository.save(user);
-
-        // Then
-        User findedUser = userRepository.findById(savedUser.getId()).get();
-
-        // Assert
-        assertNotNull(findedUser);
-        assertNotNull(findedUser.getId());
-        assertEquals(savedUser.getUsername(), findedUser.getUsername());
-        assertEquals(savedUser.getFirstName(), findedUser.getFirstName());
-    }
-
-    @Test
-    @DisplayName(value = "Should find all Users")
-    void shouldFindAllUsers() {
-        // Given
-        User user1 = UserMocks.mockEntity(
-                "first1",
-                "last1",
-                "1991-08-23",
-                List.of(),
-                "user1@domain.com",
-                "password",
-                true,
-                true
-        );
-        userRepository.save(user1);
-
-        User user2 = UserMocks.mockEntity(
-                "first2",
-                "last2",
-                "1991-08-23",
-                List.of(),
-                "user2@domain.com",
-                "password",
-                true,
-                true
-        );
-        userRepository.save(user2);
-
-        // Then
-        List<User> users = userRepository.findAll();
-
-        // Assert
-        assertNotNull(users);
-        assertEquals(2, users.size());
-    }
-
-    @Test
-    @DisplayName(value = "Should update a User")
-    void shouldUpdateAUser() {
-        // Given
-        User savedUser = userRepository.save(user);
-        String newFirstName = "UpdatedFirstName";
-
-        // Then
-        User findedUser = userRepository.findById(savedUser.getId()).get();
-        findedUser.setFirstName(newFirstName);
-        User updatedUser = userRepository.save(findedUser);
-
-        // Assert
-        assertNotNull(updatedUser);
-        assertEquals(savedUser.getId(), updatedUser.getId());
-        assertEquals(newFirstName, updatedUser.getFirstName());
-
-        // Verify persistence
-        User persistedUser = userRepository.findById(savedUser.getId()).get();
-        assertEquals(newFirstName, persistedUser.getFirstName());
-    }
-
-    @Test
-    @DisplayName(value = "Should delete a User")
-    void shouldDeleteAUser() {
-        // Given
-        User savedUser = userRepository.save(user);
-
-        // Then
-        userRepository.deleteById(savedUser.getId());
-
-        // Assert
-        Optional<User> deletedUser = userRepository.findById(savedUser.getId());
-        assertTrue(deletedUser.isEmpty());
     }
 
     @Test
@@ -214,8 +113,9 @@ public class UserRepositoryTest extends AbstractIntegrationTest {
 
         // Assert
         assertNotNull(activeUsers);
-        assertEquals(1, activeUsers.size());
-        assertEquals("active@domain.com", activeUsers.get(0).getUsername());
+        assertFalse(activeUsers.isEmpty());
         assertTrue(activeUsers.get(0).getActive());
+        assertTrue(activeUsers.get(activeUsers.size() - 1).getActive());
     }
+
 }

@@ -41,7 +41,8 @@ public class UserMocks {
 
     public static UserInfoRequestDto mockRequestDto(
             String firstName, String lastName, String birthDate, String username, String password) {
-        return new UserInfoRequestDto(firstName, lastName, LocalDate.parse(birthDate), username, password);
+        LocalDate localDate = birthDate.isBlank() ? null : LocalDate.parse(birthDate);
+        return new UserInfoRequestDto(firstName, lastName, localDate, username, password);
     }
 
     public static UserAuthInfoResponseDto mockResponseDto(String fullName, String username, boolean nullId) {

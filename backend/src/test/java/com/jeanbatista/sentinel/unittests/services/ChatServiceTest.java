@@ -10,8 +10,11 @@ import com.jeanbatista.sentinel.domain.repositories.ChatRepository;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.response.ChatMessageResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
+import com.jeanbatista.sentinel.dto.response.ChatSummaryResponseDto;
 import com.jeanbatista.sentinel.exceptions.BusinessException;
+import com.jeanbatista.sentinel.exceptions.InactiveChatException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
+import com.jeanbatista.sentinel.mappers.ChatMapper;
 import com.jeanbatista.sentinel.mappers.ChatMessageMapper;
 import com.jeanbatista.sentinel.mocks.ChatMocks;
 import com.jeanbatista.sentinel.mocks.UserMocks;
@@ -57,6 +60,9 @@ public class ChatServiceTest {
 
     @Mock
     private SystemConfigService systemConfigService;
+
+    @Mock
+    private ChatMapper chatMapper;
 
     @Mock
     private ChatMessageMapper chatMessageMapper;
@@ -124,7 +130,12 @@ public class ChatServiceTest {
     void shouldThrowResourceNotFoundExceptionWhenCreatingChatAndUserIsNotFound() {
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> chatService.createChat(userId, "Prompt"));
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> chatService.createChat(userId, "Prompt")
+        );
+
+        assertEquals("User not found", exception.getMessage());
     }
 
     @Test
@@ -132,21 +143,43 @@ public class ChatServiceTest {
     void shouldThrowResourceNotFoundExceptionWhenProcessingMessageAndChatIsNotFound() {
         when(chatRepository.findById(chatId)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> chatService.processMessage(
+        Exception exception = assertThrows(ResourceNotFoundException.class, () -> chatService.processMessage(
                 chatId, userId, "Prompt"
         ));
+
+        assertEquals("Chat not found", exception.getMessage());
     }
 
     @Test
-    @DisplayName("Should throw BusinessException when processing message and user is not the chat owner")
-    void shouldThrowBusinessExceptionWhenProcessingMessageAndUserIsNotTheChatOwner() {
+    @DisplayName("Should throw ResourceNotFoundException when processing message and user is not the chat owner")
+    void shouldThrowResourceNotFoundExceptionWhenProcessingMessageAndUserIsNotTheChatOwner() {
         User otherUser = new User();
         otherUser.setId(UUID.randomUUID());
         chat.setUser(otherUser);
         
         when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
 
-        assertThrows(BusinessException.class, () -> chatService.processMessage(chatId, userId, "Prompt"));
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> chatService.processMessage(chatId, userId, "Prompt")
+        );
+
+        assertEquals("Chat not found", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw InactiveChatException when processing message and chat is inactive")
+    void shouldThrowInactiveChatExceptionWhenProcessingMessageAndChatIsInactive() {
+        chat.setActive(false);
+
+        when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
+
+        Exception exception = assertThrows(
+                InactiveChatException.class,
+                () -> chatService.processMessage(chatId, userId, "prompt")
+        );
+
+        assertEquals("Chat deactivated", exception.getMessage());
     }
 
     @Test
@@ -170,15 +203,61 @@ public class ChatServiceTest {
     }
 
     @Test
-    @DisplayName("Should throw BusinessException when getting chat history and user is not the chat owner")
-    void shouldThrowBusinessExceptionWhenGettingChatHistoryAndUserIsNotTheChatOwner() {
+    @DisplayName("Should throw ResourceNotFoundException when getting chat history and chat is not found")
+    void shouldThrowResourceNotFoundExceptionWhenGettingChatHistoryAndChatIsNotFound() {
+        when(chatRepository.findById(chatId)).thenReturn(Optional.empty());
+
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> chatService.getChatHistory(chatId, userId)
+        );
+
+        assertEquals("Chat not found", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when getting chat history and user is not the chat owner")
+    void shouldThrowResourceNotFoundExceptionWhenGettingChatHistoryAndUserIsNotTheChatOwner() {
         User otherUser = new User();
         otherUser.setId(UUID.randomUUID());
         chat.setUser(otherUser);
 
         when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
 
-        assertThrows(BusinessException.class, () -> chatService.getChatHistory(chatId, userId));
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> chatService.getChatHistory(chatId, userId)
+        );
+
+        assertEquals("Chat not found", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw InactiveChatException when getting chat history and chat is inactive")
+    void shouldThrowInactiveChatExceptionWhenGettingChatHistoryAndChatIsInactive() {
+        chat.setActive(false);
+        when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
+
+        Exception exception = assertThrows(
+                InactiveChatException.class,
+                () -> chatService.getChatHistory(chatId, userId)
+        );
+
+        assertEquals("Chat deactivated", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should return all active chats by user id")
+    void shouldReturnAllActiveChatsByUserIdSuccessfully() {
+        List<Chat> list = ChatMocks.mockEntityList(10, user, null, false);
+
+        when(chatRepository.findAllByUserIdAndActiveTrueOrderByCreatedAtDesc(any(UUID.class)))
+                .thenReturn(list);
+
+        List<ChatSummaryResponseDto> result = chatService.findActiveChatsByUserId(userId);
+
+        assertNotNull(result);
+        assertFalse(result.isEmpty());
     }
 
     @Test
@@ -193,23 +272,60 @@ public class ChatServiceTest {
     }
 
     @Test
-    @DisplayName("Should throw BusinessException when updating chat title with empty string")
-    void shouldThrowBusinessExceptionWhenUpdatingChatTitleWithEmptyString() {
-        when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
+    @DisplayName("Should throw ResourceNotFoundException when updating title and chat is not found")
+    void shouldThrowResourceNotFoundExceptionWhenUpdatingTitleAndChatIsNotFound() {
+        when(chatRepository.findById(chatId)).thenReturn(Optional.empty());
 
-        assertThrows(BusinessException.class, () -> chatService.updateChatTitle(chatId, userId, ""));
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> chatService.updateChatTitle(chatId, userId, "Random title")
+        );
+
+        assertEquals("Chat not found", exception.getMessage());
     }
 
     @Test
-    @DisplayName("Should throw BusinessException when updating chat title and user is not the chat owner")
-    void shouldThrowBusinessExceptionWhenUpdatingChatTitleAndUserIsNotTheChatOwner() {
+    @DisplayName("Should throw ResourceNotFoundException when updating chat title and user is not the chat owner")
+    void shouldThrowResourceNotFoundExceptionWhenUpdatingChatTitleAndUserIsNotTheChatOwner() {
         User otherUser = new User();
         otherUser.setId(UUID.randomUUID());
         chat.setUser(otherUser);
 
         when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
 
-        assertThrows(BusinessException.class, () -> chatService.updateChatTitle(chatId, userId, "New Title"));
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> chatService.updateChatTitle(chatId, userId, "New Title")
+        );
+
+        assertEquals("Chat not found", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw InactiveChatException when updating chat title and chat is inactive")
+    void shouldThrowInactiveChatExceptionWhenUpdatingChatTitleAndChatIsInactive() {
+        chat.setActive(false);
+        when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
+
+        Exception exception = assertThrows(
+                InactiveChatException.class,
+                () -> chatService.updateChatTitle(chatId, userId, "Random title")
+        );
+
+        assertEquals("Chat deactivated", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when updating chat title and empty string")
+    void shouldThrowResourceNotFoundExceptionWhenUpdatingChatTitleWithEmptyString() {
+        when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
+
+        Exception exception = assertThrows(
+                BusinessException.class,
+                () -> chatService.updateChatTitle(chatId, userId, "")
+        );
+
+        assertEquals("The chat title cannot be empty", exception.getMessage());
     }
 
     @Test
@@ -222,4 +338,49 @@ public class ChatServiceTest {
         assertFalse(chat.getActive());
         verify(chatRepository, times(1)).save(chat);
     }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when deactivating chat and chat is not found")
+    void shouldThrowResourceNotFoundExceptionWhenDeactivatingChatAndChatIsNotFound() {
+        when(chatRepository.findById(chatId)).thenReturn(Optional.empty());
+
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> chatService.deactivateChat(chatId, userId)
+        );
+
+        assertEquals("Chat not found", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when deactivating chat and user is not the chat owner")
+    void shouldThrowResourceNotFoundExceptionWhenDeactivatingChatAndUserIsNotTheChatOwner() {
+        User otherUser = new User();
+        otherUser.setId(UUID.randomUUID());
+        chat.setUser(otherUser);
+
+        when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
+
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> chatService.deactivateChat(chatId, userId)
+        );
+
+        assertEquals("Chat not found", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw InactiveChatException when deactivating chat and chat is inactive")
+    void shouldThrowInactiveChatExceptionWhenDeactivatingChatAndChatIsInactive() {
+        chat.setActive(false);
+        when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
+
+        Exception exception = assertThrows(
+                InactiveChatException.class,
+                () -> chatService.deactivateChat(chatId, userId)
+        );
+
+        assertEquals("Chat deactivated", exception.getMessage());
+    }
+
 }

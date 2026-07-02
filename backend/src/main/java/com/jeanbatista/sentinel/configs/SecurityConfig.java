@@ -61,9 +61,20 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
                         authorize -> authorize
-                                .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/actuator/info", "/actuator/info/").permitAll()
-                                .requestMatchers("/actuator/**", "/actuator/**").hasRole("ADMIN")
+                                .requestMatchers("/error").permitAll()
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/v1/auth/login",
+                                        "/api/v1/auth/register",
+                                        "/api/v1/auth/refresh").permitAll()
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/v3/api-docs/**",
+                                        "/swagger-ui/**",
+                                        "/swagger-ui.html").permitAll()
+                                .requestMatchers("/actuator/**").hasRole("ADMIN")
+                                .requestMatchers("/api/v1/hardware/**").hasRole("ADMIN")
+                                .requestMatchers("/api/v1/configs/**").hasRole("ADMIN")
                                 .anyRequest().authenticated()
                 )
                 .cors(cors -> {})

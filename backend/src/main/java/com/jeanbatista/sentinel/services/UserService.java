@@ -5,6 +5,7 @@ import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.request.UserInfoRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
+import com.jeanbatista.sentinel.exceptions.EmailAlreadyExistsException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import com.jeanbatista.sentinel.mappers.UserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -31,6 +33,10 @@ public class UserService {
 
     @Transactional
     public UserInfoResponseDto save(UserInfoRequestDto userInfoRequestDto) {
+        Optional<User> optional = repository.findByUsername(userInfoRequestDto.username());
+        if(optional.isPresent()) {
+            throw new EmailAlreadyExistsException("Email já utilizado, por favor utilize um email válido");
+        }
         User entity = mapper.toEntity(userInfoRequestDto);
         entity.setPassword(passwordEncoder.encode(entity.getPassword()));
         entity.setActive(true);
@@ -83,7 +89,7 @@ public class UserService {
         entity.setFirstName(dto.firstName());
         entity.setLastName(dto.lastName());
         entity.setBirthDate(dto.birthDate());
-        entity.setPassword(dto.password());
+        entity.setPassword(passwordEncoder.encode(dto.password()));
     }
 
 }

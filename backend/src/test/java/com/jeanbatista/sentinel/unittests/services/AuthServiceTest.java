@@ -25,8 +25,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceTest {
@@ -92,15 +91,16 @@ public class AuthServiceTest {
     void shouldRefreshTokenWithSuccess() {
         // Given
         String username = "username";
-        String token = UserMocks.generateRandomToken(username);
+        String tokenWithoutBearer = UserMocks.generateRandomToken(username);
+        String token = "Bearer " + tokenWithoutBearer;
         userAuthInfoResponseDto = UserMocks.mockResponseDto(entity.getFirstName(), entity.getLastName(), false);
         Authentication auth = mock(Authentication.class);
 
-        when(jwtTokenProvider.validateToken(token)).thenReturn(true);
-        when(jwtTokenProvider.getAuthentication(token)).thenReturn(auth);
+        when(jwtTokenProvider.validateToken(tokenWithoutBearer)).thenReturn(true);
+        when(jwtTokenProvider.getAuthentication(tokenWithoutBearer)).thenReturn(auth);
         when(auth.getName()).thenReturn(username);
         when(userRepository.findByUsername(username)).thenReturn(Optional.of(entity));
-        when(jwtTokenProvider.createToken(any(), any(), any(), any())).thenReturn(userAuthInfoResponseDto);
+        when(jwtTokenProvider.refreshToken(token)).thenReturn(userAuthInfoResponseDto);
 
         // Then
         UserAuthInfoResponseDto response = service.refreshToken(token);
@@ -112,6 +112,10 @@ public class AuthServiceTest {
         assertEquals(userAuthInfoResponseDto.username(), response.username());
         assertEquals(userAuthInfoResponseDto.roles(), response.roles());
         assertEquals(userAuthInfoResponseDto.token(), response.token());
+
+        verify(jwtTokenProvider, times(1)).validateToken(tokenWithoutBearer);
+        verify(userRepository, times(1)).findByUsername(username);
+        verify(jwtTokenProvider, times(1)).refreshToken(token);
     }
 
     @Test
@@ -137,48 +141,24 @@ public class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Should throw ResourceNotFoundException when refreshing token for a non-existent user")
-    void shouldThrownAnResourceNotFoundExceptionWhenUserNotFound() {
+    @DisplayName("Should throw resource not found exception when user in token does not exist")
+    void shouldThrowResourceNotFoundExceptionWhenUserInTokenDoesNotExist() {
         // Given
-        String token = UserMocks.generateRandomToken("username");
-        Authentication auth = mock(Authentication.class);
-        when(jwtTokenProvider.validateToken(token)).thenReturn(true);
-        when(jwtTokenProvider.getAuthentication(token)).thenReturn(auth);
-        when(auth.getName()).thenReturn("username");
-        when(userRepository.findByUsername(any(String.class))).thenReturn(Optional.empty());
+        String rawToken = "Bearer validTokenButGhostUser";
+        Authentication mockAuth = mock(Authentication.class);
 
+        when(jwtTokenProvider.validateToken("validTokenButGhostUser")).thenReturn(true);
+        when(jwtTokenProvider.getAuthentication("validTokenButGhostUser")).thenReturn(mockAuth);
+        when(mockAuth.getName()).thenReturn("ghost_user");
+        when(userRepository.findByUsername("ghost_user")).thenReturn(Optional.empty());
 
         // Then & Assert
-        Exception exception = assertThrows(ResourceNotFoundException.class, () -> service.refreshToken(token));
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.refreshToken(rawToken)
+        );
+
         assertEquals("User not found", exception.getMessage());
-    }
-
-    @Test
-    @DisplayName("Should return true when validating a valid token")
-    void shouldReturnTrueWhenTokenIsValid() {
-        // Given
-        String token = UserMocks.generateRandomToken("username");
-        when(jwtTokenProvider.validateToken(token)).thenReturn(true);
-
-        // Then
-        boolean isValid = service.validateCurrentToken(token);
-
-        // Assert
-        assertTrue(isValid);
-    }
-
-    @Test
-    @DisplayName("Should return false when validating an invalid token")
-    void shouldReturnFalseWhenTokenIsValid() {
-        // Given
-        String token = UserMocks.generateRandomToken("username");
-        when(jwtTokenProvider.validateToken(token)).thenReturn(false);
-
-        // Then
-        boolean isValid = service.validateCurrentToken(token);
-
-        // Assert
-        assertFalse(isValid);
     }
 
 }

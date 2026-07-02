@@ -4,6 +4,7 @@ import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.request.UserInfoRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
+import com.jeanbatista.sentinel.exceptions.EmailAlreadyExistsException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import com.jeanbatista.sentinel.mappers.UserMapper;
 import com.jeanbatista.sentinel.mocks.UserMocks;
@@ -93,6 +94,19 @@ public class UserServiceTest {
         verify(passwordEncoder, times(1)).encode(requestDto.password());
         verify(repository, times(1)).save(any(User.class));
         verify(mapper, times(1)).toInfoDto(user);
+    }
+
+    @Test
+    @DisplayName("Should throw an EmailAlreadyExistsException when saving an user with existing email")
+    void shouldThrowAnEmailAlreadyExistsExceptionWhenSavingAnUserWithExistingEmail() {
+        when(repository.findByUsername(any(String.class))).thenReturn(Optional.of(user));
+
+        Exception exception = assertThrows(
+                EmailAlreadyExistsException.class,
+                () -> service.save(requestDto)
+        );
+
+        assertEquals("Email já utilizado, por favor utilize um email válido", exception.getMessage());
     }
 
     @Test
@@ -200,5 +214,18 @@ public class UserServiceTest {
         assertFalse(user.getActive());
         verify(repository, times(1)).findById(userId);
         verify(repository, times(1)).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw an ResourceNotFoundException when deactivating a non existing user")
+    void shouldThrowAnResourceNotFoundExceptionWhenDeactivatingANonExistingUser() {
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.empty());
+
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.deactivate(userId)
+        );
+
+        assertEquals("User not found with id " + userId, exception.getMessage());
     }
 }

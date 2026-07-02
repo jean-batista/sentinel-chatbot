@@ -5,13 +5,13 @@ import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.request.UserCredentialsRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
+import com.jeanbatista.sentinel.exceptions.InactiveUserException;
 import com.jeanbatista.sentinel.exceptions.InvalidTokenException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import com.jeanbatista.sentinel.security.CustomUserDetails;
 import com.jeanbatista.sentinel.security.JwtTokenProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -49,21 +49,23 @@ public class AuthService {
 
     public UserAuthInfoResponseDto refreshToken(String token) {
         if(token == null) throw new InvalidTokenException("Token is null");
-        if(!jwtTokenProvider.validateToken(token)) throw new InvalidTokenException("Invalid token");
-        String username = jwtTokenProvider.getAuthentication(token).getName();
+        if(!validateCurrentToken(token)) throw new InvalidTokenException("Invalid token");
+        return jwtTokenProvider.refreshToken(token);
+    }
+
+    private boolean validateCurrentToken(String token) {
+        String tokenWithoutBearer = getCleanToken(token);
+        if (!jwtTokenProvider.validateToken(tokenWithoutBearer)) return false;
+        String username = jwtTokenProvider.getAuthentication(tokenWithoutBearer).getName();
         User entity = userRepository.findByUsername(username).orElseThrow(
                 () -> new ResourceNotFoundException("User not found")
         );
-        if(!entity.getActive()) throw new BadCredentialsException("Deactivated user");
-        return jwtTokenProvider.createToken(
-                entity.getId(),
-                entity.getFirstName() + " " + entity.getLastName(),
-                entity.getUsername(),
-                entity.getRoles()
-        );
+        if (!entity.getActive()) throw new InactiveUserException("Deactivated user");
+        return true;
     }
 
-    public boolean validateCurrentToken(String token) {
-        return jwtTokenProvider.validateToken(token);
+    private String getCleanToken(String token) {
+        if(!token.contains("Bearer ")) throw new InvalidTokenException("Invalid token");
+        return token.substring("Bearer ".length());
     }
 }
