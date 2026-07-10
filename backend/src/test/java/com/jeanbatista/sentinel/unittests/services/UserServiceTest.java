@@ -3,13 +3,20 @@ package com.jeanbatista.sentinel.unittests.services;
 import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.request.UserInfoRequestDto;
+import com.jeanbatista.sentinel.dto.request.UserPasswordUpdateRequestDto;
+import com.jeanbatista.sentinel.dto.request.UserProfileUpdateRequestDto;
+import com.jeanbatista.sentinel.dto.request.UserUsernameUpdateRequestDto;
+import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
+import com.jeanbatista.sentinel.exceptions.BusinessException;
 import com.jeanbatista.sentinel.exceptions.EmailAlreadyExistsException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import com.jeanbatista.sentinel.mappers.UserMapper;
 import com.jeanbatista.sentinel.mocks.UserMocks;
+import com.jeanbatista.sentinel.security.JwtTokenProvider;
 import com.jeanbatista.sentinel.services.UserService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +25,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,6 +44,9 @@ public class UserServiceTest {
     private UserMapper mapper;
 
     @Mock
+    private JwtTokenProvider jwtTokenProvider;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @InjectMocks
@@ -44,6 +55,8 @@ public class UserServiceTest {
     private User user;
     private UserInfoRequestDto requestDto;
     private UserInfoResponseDto responseDto;
+    private UserAuthInfoResponseDto authDto;
+    private UserProfileUpdateRequestDto profileUpdateDto;
     private UUID userId;
 
     @BeforeEach
@@ -75,6 +88,18 @@ public class UserServiceTest {
                 "2000-01-01",
                 true,
                 false
+        );
+
+        authDto = UserMocks.mockResponseDto(
+                "fullname",
+                "username@domain.com",
+                false
+        );
+
+        profileUpdateDto = UserMocks.mockRequestDto(
+                "firstName",
+                "lastName",
+                "2000-01-01"
         );
     }
 
@@ -186,7 +211,7 @@ public class UserServiceTest {
         when(repository.save(any(User.class))).thenReturn(user);
         when(mapper.toInfoDto(user)).thenReturn(responseDto);
 
-        UserInfoResponseDto result = service.update(userId, requestDto);
+        UserInfoResponseDto result = service.update(userId, profileUpdateDto);
 
         assertNotNull(result);
         verify(repository, times(1)).findById(userId);
@@ -198,7 +223,106 @@ public class UserServiceTest {
     void shouldThrowResourceNotFoundExceptionWhenUpdatingANonExistentUser() {
         when(repository.findById(userId)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> service.update(userId, requestDto));
+        assertThrows(ResourceNotFoundException.class, () -> service.update(userId, profileUpdateDto));
+        verify(repository, times(1)).findById(userId);
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should update user password successfully when user exists")
+    void shouldUpdateUserPasswordWhenUserExists() {
+        UserPasswordUpdateRequestDto passwordDto = new UserPasswordUpdateRequestDto("oldPassword", "newPassword");
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches(passwordDto.oldPassword(), user.getPassword())).thenReturn(true);
+        when(passwordEncoder.matches(passwordDto.newPassword(), user.getPassword())).thenReturn(false);
+        when(passwordEncoder.encode(passwordDto.newPassword())).thenReturn("encoded_new_password");
+
+        service.updatePassword(userId, passwordDto);
+
+        verify(repository, times(1)).findById(userId);
+        verify(repository, times(1)).save(user);
+        assertEquals("encoded_new_password", user.getPassword());
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when updating the password of a non-existent user")
+    void shouldThrowResourceNotFoundExceptionWhenUpdatingThePasswordOfANonExistentUser() {
+        UserPasswordUpdateRequestDto passwordDto = new UserPasswordUpdateRequestDto("oldPassword", "newPassword");
+        when(repository.findById(userId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.updatePassword(userId, passwordDto));
+
+        verify(repository, times(1)).findById(userId);
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when actual user password is incorrect")
+    void shouldThrowBusinessExceptionWhenActualUserPasswordIsIncorrect() {
+        UserPasswordUpdateRequestDto passwordDto = new UserPasswordUpdateRequestDto("wrongOldPassword", "newPassword");
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches(passwordDto.oldPassword(), user.getPassword())).thenReturn(false);
+
+        Exception exception = assertThrows(BusinessException.class, () -> service.updatePassword(userId, passwordDto));
+
+        assertEquals("A senha atual está incorreta.", exception.getMessage());
+        verify(repository, times(1)).findById(userId);
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when the new user password and user actual password are the same")
+    void shouldThrowBusinessExceptionWhenTheNewUserPasswordAndUserActualPasswordAreTheSame() {
+        UserPasswordUpdateRequestDto passwordDto = new UserPasswordUpdateRequestDto("oldPassword", "newPassword");
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches(passwordDto.oldPassword(), user.getPassword())).thenReturn(true);
+        when(passwordEncoder.matches(passwordDto.newPassword(), user.getPassword())).thenReturn(true);
+
+        Exception exception = assertThrows(BusinessException.class, () -> service.updatePassword(userId, passwordDto));
+
+        assertEquals("A nova senha não pode ser igual à senha atual.", exception.getMessage());
+        verify(repository, times(1)).findById(userId);
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should update user username successfully when user exists")
+    void shouldUpdateUserUsernameSuccessfullyWhenUserExists() {
+        UserUsernameUpdateRequestDto usernameDto = new UserUsernameUpdateRequestDto("new.username");
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+        when(jwtTokenProvider.createToken(any(), any(), any(), any())).thenReturn(authDto);
+
+        UserAuthInfoResponseDto result = service.updateUsername(userId, usernameDto);
+
+        verify(repository, times(1)).findById(userId);
+        verify(repository, times(1)).save(user);
+        verify(jwtTokenProvider, times(1)).createToken(any(), any(), any(), any());
+        assertEquals("new.username", user.getUsername());
+        assertNotNull(result);
+        assertEquals(authDto, result);
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when updating the username of a non-existent user")
+    void shouldThrowResourceNotFoundExceptionWhenUpdatingTheUsernameOfANonExistentUser() {
+        UserUsernameUpdateRequestDto usernameDto = new UserUsernameUpdateRequestDto("new.username");
+        when(repository.findById(userId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> service.updateUsername(userId, usernameDto));
+
+        verify(repository, times(1)).findById(userId);
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when the new user username and user actual username are the same")
+    void shouldThrowBusinessExceptionWhenTheNewUserUsernameAndUserActualUsernameAreTheSame() {
+        UserUsernameUpdateRequestDto usernameDto = new UserUsernameUpdateRequestDto(user.getUsername());
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+
+        Exception exception = assertThrows(BusinessException.class, () -> service.updateUsername(userId, usernameDto));
+
+        assertEquals("Não é possível alterar para o mesmo email", exception.getMessage());
         verify(repository, times(1)).findById(userId);
         verify(repository, never()).save(any(User.class));
     }

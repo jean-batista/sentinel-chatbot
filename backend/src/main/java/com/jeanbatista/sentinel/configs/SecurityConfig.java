@@ -75,6 +75,7 @@ public class SecurityConfig {
                                 .requestMatchers("/actuator/**").hasRole("ADMIN")
                                 .requestMatchers("/api/v1/hardware/**").hasRole("ADMIN")
                                 .requestMatchers("/api/v1/configs/**").hasRole("ADMIN")
+                                .requestMatchers("/api/v1/users/**").hasRole("USER")
                                 .anyRequest().authenticated()
                 )
                 .cors(cors -> {})

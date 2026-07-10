@@ -5,6 +5,7 @@ import com.jeanbatista.sentinel.domain.model.Chat;
 import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.dto.request.UserCredentialsRequestDto;
 import com.jeanbatista.sentinel.dto.request.UserInfoRequestDto;
+import com.jeanbatista.sentinel.dto.request.UserProfileUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
 
@@ -43,6 +44,12 @@ public class UserMocks {
             String firstName, String lastName, String birthDate, String username, String password) {
         LocalDate localDate = birthDate.isBlank() ? null : LocalDate.parse(birthDate);
         return new UserInfoRequestDto(firstName, lastName, localDate, username, password);
+    }
+
+    public static UserProfileUpdateRequestDto mockRequestDto(
+            String firstName, String lastName, String birthDate) {
+        LocalDate localDate = birthDate.isBlank() ? null : LocalDate.parse(birthDate);
+        return new UserProfileUpdateRequestDto(firstName, lastName, localDate);
     }
 
     public static UserAuthInfoResponseDto mockResponseDto(String fullName, String username, boolean nullId) {
