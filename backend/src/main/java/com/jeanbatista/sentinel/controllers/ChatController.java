@@ -1,9 +1,11 @@
 package com.jeanbatista.sentinel.controllers;
 
+import com.jeanbatista.sentinel.controllers.docs.ChatControllerDocs;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatSummaryResponseDto;
 import com.jeanbatista.sentinel.security.CustomUserDetails;
 import com.jeanbatista.sentinel.services.ChatService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,12 +17,14 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/chats")
-public class ChatController {
+@Tag(name = "Chat", description = "Endpoints para gerenciamento de conversas com o chatbot")
+public class ChatController implements ChatControllerDocs {
 
     @Autowired
     private ChatService chatService;
 
     @PostMapping("/create")
+    @Override
     public ResponseEntity<ChatResponseDto> createChat(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestBody String firstPrompt) {
@@ -29,6 +33,7 @@ public class ChatController {
     }
 
     @PostMapping("/{chatId}/messages")
+    @Override
     public ResponseEntity<ChatResponseDto> processMessage(
             @PathVariable UUID chatId,
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -38,6 +43,7 @@ public class ChatController {
     }
 
     @GetMapping("/{chatId}/history")
+    @Override
     public ResponseEntity<ChatResponseDto> getChatHistory(
             @PathVariable UUID chatId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
@@ -46,12 +52,14 @@ public class ChatController {
     }
 
     @GetMapping("/{userId}")
+    @Override
     public ResponseEntity<List<ChatSummaryResponseDto>> findActiveChatsByUserId(@PathVariable UUID userId) {
         List<ChatSummaryResponseDto> list = chatService.findActiveChatsByUserId(userId);
         return ResponseEntity.ok(list);
     }
 
     @PatchMapping("/{chatId}/title")
+    @Override
     public ResponseEntity<Void> updateChatTitle(
             @PathVariable UUID chatId,
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -61,6 +69,7 @@ public class ChatController {
     }
 
     @DeleteMapping("/{chatId}/deactivate")
+    @Override
     public ResponseEntity<Void> deactivateChat(
             @PathVariable UUID chatId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {

@@ -20,3 +20,8 @@ spring:
     show-sql: false
     flyway:
       enabled: validate
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

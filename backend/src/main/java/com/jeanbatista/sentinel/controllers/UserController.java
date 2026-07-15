@@ -1,5 +1,6 @@
 package com.jeanbatista.sentinel.controllers;
 
+import com.jeanbatista.sentinel.controllers.docs.UserControllerDocs;
 import com.jeanbatista.sentinel.dto.request.UserPasswordUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.request.UserProfileUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.request.UserUsernameUpdateRequestDto;
@@ -7,6 +8,7 @@ import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
 import com.jeanbatista.sentinel.security.CustomUserDetails;
 import com.jeanbatista.sentinel.services.UserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -15,12 +17,14 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/users")
-public class UserController {
+@Tag(name = "Usuário", description = "Endpoints para gerenciamento do perfil do usuário autenticado")
+public class UserController implements UserControllerDocs {
 
     @Autowired
     private UserService service;
 
     @GetMapping("/me")
+    @Override
     public ResponseEntity<UserInfoResponseDto> getMyProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         UserInfoResponseDto profile = service.findById(userDetails.getId());
@@ -28,6 +32,7 @@ public class UserController {
     }
 
     @PutMapping("/me")
+    @Override
     public ResponseEntity<UserInfoResponseDto> updateProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestBody @Valid UserProfileUpdateRequestDto userProfileUpdateRequestDto) {
@@ -36,6 +41,7 @@ public class UserController {
     }
 
     @PatchMapping("/me/password")
+    @Override
     public ResponseEntity<Void> updatePassword(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestBody @Valid UserPasswordUpdateRequestDto userPasswordUpdateRequestDto
@@ -45,6 +51,7 @@ public class UserController {
     }
 
     @PatchMapping("/me/email")
+    @Override
     public ResponseEntity<UserAuthInfoResponseDto> updateUsername(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestBody @Valid UserUsernameUpdateRequestDto userUsernameUpdateRequestDto
