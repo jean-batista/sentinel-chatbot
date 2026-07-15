@@ -75,13 +75,22 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
         return new ResponseEntity<>(exceptionResponse, HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
-    @ExceptionHandler(InactiveUserException.class)
-    public final ResponseEntity<ExceptionResponse> handleInactiveUserExceptions(Exception ex, WebRequest request) {
+    @ExceptionHandler(AuthenticationInactiveUserException.class)
+    public final ResponseEntity<ExceptionResponse> handleAuthenticationInactiveUserExceptions(Exception ex, WebRequest request) {
         ExceptionResponse exceptionResponse = new ExceptionResponse(
                 new Date(),
                 ex.getMessage(),
                 request.getDescription(false));
-        return new ResponseEntity<>(exceptionResponse, HttpStatus.FORBIDDEN);
+        return new ResponseEntity<>(exceptionResponse, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(BusinessInactiveUserException.class)
+    public final ResponseEntity<ExceptionResponse> handleBusinessInactiveUserExceptions(Exception ex, WebRequest request) {
+        ExceptionResponse exceptionResponse = new ExceptionResponse(
+                new Date(),
+                ex.getMessage(),
+                request.getDescription(false));
+        return new ResponseEntity<>(exceptionResponse, HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)

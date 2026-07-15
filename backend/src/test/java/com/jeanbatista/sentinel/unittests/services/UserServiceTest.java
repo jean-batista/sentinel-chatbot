@@ -1,5 +1,6 @@
 package com.jeanbatista.sentinel.unittests.services;
 
+import com.jeanbatista.sentinel.domain.enums.UserRole;
 import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.request.UserInfoRequestDto;
@@ -9,6 +10,7 @@ import com.jeanbatista.sentinel.dto.request.UserUsernameUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
 import com.jeanbatista.sentinel.exceptions.BusinessException;
+import com.jeanbatista.sentinel.exceptions.BusinessInactiveUserException;
 import com.jeanbatista.sentinel.exceptions.EmailAlreadyExistsException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import com.jeanbatista.sentinel.mappers.UserMapper;
@@ -16,18 +18,22 @@ import com.jeanbatista.sentinel.mocks.UserMocks;
 import com.jeanbatista.sentinel.security.JwtTokenProvider;
 import com.jeanbatista.sentinel.services.UserService;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -179,29 +185,41 @@ public class UserServiceTest {
     }
 
     @Test
-    @DisplayName("Should return a list of all users successfully")
-    void shouldReturnAListOfAllUsersSuccessfully() {
-        when(repository.findAll()).thenReturn(List.of(user));
-        when(mapper.toInfoDto(user)).thenReturn(responseDto);
+    @DisplayName("Should find all users successfully when active is null")
+    void shouldFindAllSuccessfullyWhenActiveIsNull() {
+        Pageable pageable = PageRequest.of(0, 10);
+        List<User> users = List.of(user);
+        Page<User> page = new PageImpl<>(users, pageable, users.size());
 
-        List<UserInfoResponseDto> result = service.findAll();
+        when(repository.findAll(any(Pageable.class))).thenReturn(page);
+        when(mapper.toInfoDto(any(User.class))).thenReturn(responseDto);
+
+        Page<UserInfoResponseDto> result = service.findAll(null, pageable);
 
         assertNotNull(result);
-        assertEquals(1, result.size());
-        verify(repository, times(1)).findAll();
+        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.getContent().size());
+        verify(repository, times(1)).findAll(pageable);
+        verify(repository, never()).findAllByActive(anyBoolean(), any(Pageable.class));
     }
 
     @Test
-    @DisplayName("Should return a list of active users successfully")
-    void shouldReturnAListOfActiveUsersSuccessfully() {
-        when(repository.findAllByActiveTrue()).thenReturn(List.of(user));
-        when(mapper.toInfoDto(user)).thenReturn(responseDto);
+    @DisplayName("Should find all by active successfully when active is not null")
+    void shouldFindAllByActiveSuccessfullyWhenActiveIsNotNull() {
+        Pageable pageable = PageRequest.of(0, 10);
+        List<User> users = List.of(user);
+        Page<User> page = new PageImpl<>(users, pageable, users.size());
 
-        List<UserInfoResponseDto> result = service.findAllActive();
+        when(repository.findAllByActive(anyBoolean(), any(Pageable.class))).thenReturn(page);
+        when(mapper.toInfoDto(any(User.class))).thenReturn(responseDto);
+
+        Page<UserInfoResponseDto> result = service.findAll(true, pageable);
 
         assertNotNull(result);
-        assertEquals(1, result.size());
-        verify(repository, times(1)).findAllByActiveTrue();
+        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.getContent().size());
+        verify(repository, never()).findAll(pageable);
+        verify(repository, times(1)).findAllByActive(true, pageable);
     }
 
     @Test
@@ -350,6 +368,219 @@ public class UserServiceTest {
                 () -> service.deactivate(userId)
         );
 
-        assertEquals("User not found with id " + userId, exception.getMessage());
+        assertEquals("Usuário não encontrado com o id " + userId, exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessInactiveUserException when user already is inactive")
+    void shouldThrowBusinessInactiveUserExceptionWhenDeactivatingANonExistingUser() {
+        user.setActive(false);
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.of(user));
+
+        Exception exception = assertThrows(
+                BusinessInactiveUserException.class,
+                () -> service.deactivate(userId)
+        );
+
+        assertEquals("Usuário já desativado", exception.getMessage());
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should reactivate an existing user successfully")
+    void shouldReactivateUserSuccessfully() {
+        user.setActive(false);
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+        when(repository.save(any(User.class))).thenReturn(user);
+
+        service.reactivate(userId);
+
+        assertTrue(user.getActive());
+        verify(repository, times(1)).findById(userId);
+        verify(repository, times(1)).save(user);
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when reactivating a non existing user")
+    void shouldThrowResourceNotFoundExceptionWhenReactivatingANonExistingUser() {
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.empty());
+
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.reactivate(userId)
+        );
+
+        assertEquals("Usuário não encontrado com o id " + userId, exception.getMessage());
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessInactiveUserException when user already is activated")
+    void shouldThrowBusinessInactiveUserExceptionWhenUserAlreadyIsActivated() {
+        user.setActive(true);
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+
+        Exception exception = assertThrows(
+                BusinessInactiveUserException.class,
+                () -> service.reactivate(userId)
+        );
+
+        assertEquals("Usuário já ativo", exception.getMessage());
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should promote a user to admin successfully")
+    void shouldPromoteAnUserToAdminSuccessfully() {
+        user.setRoles(new HashSet<>(Set.of(UserRole.ROLE_USER)));
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+
+        service.promote(userId);
+
+        assertTrue(user.getRoles().contains(UserRole.ROLE_ADMIN));
+        verify(repository, times(1)).save(user);
+    }
+
+    @Test
+    @DisplayName("Should promote an admin to super admin successfully")
+    void shouldPromoteAnAdminToSuperAdminSuccessfully() {
+        user.setRoles(new HashSet<>(Set.of(UserRole.ROLE_ADMIN)));
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+
+        service.promote(userId);
+
+        assertTrue(user.getRoles().contains(UserRole.ROLE_SUPER_ADMIN));
+        verify(repository, times(1)).save(user);
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when promoting a non existent user")
+    void shouldThrowResourceNotFoundExceptionWhenPromotingANonExistentUser() {
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.empty());
+
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.promote(userId)
+        );
+
+        assertEquals("Usuário não encontrado com o id " + userId, exception.getMessage());
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessInactiveUserException when promoting an inactive user")
+    void shouldThrowBusinessInactiveUserExceptionWhenPromotingAnInactiveUser() {
+        user.setActive(false);
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+
+        Exception exception = assertThrows(
+                BusinessInactiveUserException.class,
+                () -> service.promote(userId)
+        );
+
+        assertEquals("Não é possível promover um usuário inativo", exception.getMessage());
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when user is already super admin")
+    void shouldThrowBusinessExceptionWhenUserIsAlreadySuperAdmin() {
+        user.setRoles(new HashSet<>(Set.of(UserRole.ROLE_SUPER_ADMIN)));
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+
+        Exception exception = assertThrows(
+                BusinessException.class,
+                () -> service.promote(userId)
+        );
+
+        assertEquals("Este usuário já possui o nível mais alto de acesso e não pode ser promovido", exception.getMessage());
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should demote a super admin to admin successfully")
+    void shouldDemoteSuperAdminToAdminSuccessfully() {
+        user.setRoles(new HashSet<>(Set.of(UserRole.ROLE_SUPER_ADMIN, UserRole.ROLE_ADMIN)));
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+        when(repository.countByActiveAndRoles(true, UserRole.ROLE_SUPER_ADMIN)).thenReturn(2L);
+
+        service.demote(userId);
+
+        assertFalse(user.getRoles().contains(UserRole.ROLE_SUPER_ADMIN));
+        assertTrue(user.getRoles().contains(UserRole.ROLE_ADMIN));
+        verify(repository, times(1)).save(user);
+    }
+
+    @Test
+    @DisplayName("Should demote an admin to user successfully")
+    void shouldDemoteAdminToUserSuccessfully() {
+        user.setRoles(new HashSet<>(Set.of(UserRole.ROLE_ADMIN, UserRole.ROLE_USER)));
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+
+        service.demote(userId);
+
+        assertFalse(user.getRoles().contains(UserRole.ROLE_ADMIN));
+        assertTrue(user.getRoles().contains(UserRole.ROLE_USER));
+        verify(repository, times(1)).save(user);
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when demoting a non existent user")
+    void shouldThrowResourceNotFoundExceptionWhenDemotingNonExistentUser() {
+        when(repository.findById(any(UUID.class))).thenReturn(Optional.empty());
+
+        Exception exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.demote(userId)
+        );
+
+        assertEquals("Usuário não encontrado com o id " + userId, exception.getMessage());
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessInactiveUserException when demoting an inactive user")
+    void shouldThrowBusinessInactiveUserExceptionWhenDemotingInactiveUser() {
+        user.setActive(false);
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+
+        Exception exception = assertThrows(
+                BusinessInactiveUserException.class,
+                () -> service.demote(userId)
+        );
+
+        assertEquals("Não é possível rebaixar um usuário inativo", exception.getMessage());
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when demoting user without admin role")
+    void shouldThrowBusinessExceptionWhenDemotingUserWithoutAdminRole() {
+        user.setRoles(new HashSet<>(Set.of(UserRole.ROLE_USER)));
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+
+        Exception exception = assertThrows(
+                BusinessException.class,
+                () -> service.demote(userId)
+        );
+
+        assertEquals("Este usuário já possui o nível mais baixo de acesso e não pode ser rebaixado", exception.getMessage());
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessException when demoting the last super admin")
+    void shouldThrowBusinessExceptionWhenDemotingLastSuperAdmin() {
+        user.setRoles(new HashSet<>(Set.of(UserRole.ROLE_SUPER_ADMIN, UserRole.ROLE_ADMIN)));
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+        when(repository.countByActiveAndRoles(true, UserRole.ROLE_SUPER_ADMIN)).thenReturn(1L);
+
+        Exception exception = assertThrows(
+                BusinessException.class,
+                () -> service.demote(userId)
+        );
+
+        assertEquals("O sistema deve ter pelo menos um Super Administrador ativo", exception.getMessage());
+        verify(repository, never()).save(any(User.class));
     }
 }

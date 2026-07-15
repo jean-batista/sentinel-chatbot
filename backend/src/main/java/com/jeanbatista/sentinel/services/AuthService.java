@@ -5,7 +5,7 @@ import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.request.UserCredentialsRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
-import com.jeanbatista.sentinel.exceptions.InactiveUserException;
+import com.jeanbatista.sentinel.exceptions.AuthenticationInactiveUserException;
 import com.jeanbatista.sentinel.exceptions.InvalidTokenException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import com.jeanbatista.sentinel.security.CustomUserDetails;
@@ -60,7 +60,7 @@ public class AuthService {
         User entity = userRepository.findByUsername(username).orElseThrow(
                 () -> new ResourceNotFoundException("User not found")
         );
-        if (!entity.getActive()) throw new InactiveUserException("Deactivated user");
+        if (!entity.getActive()) throw new AuthenticationInactiveUserException("Deactivated user");
         return true;
     }
 

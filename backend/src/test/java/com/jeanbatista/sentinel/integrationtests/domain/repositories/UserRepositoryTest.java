@@ -1,5 +1,6 @@
 package com.jeanbatista.sentinel.integrationtests.domain.repositories;
 
+import com.jeanbatista.sentinel.domain.enums.UserRole;
 import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.integrationtests.AbstractIntegrationTest;
@@ -10,9 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -27,6 +33,7 @@ public class UserRepositoryTest extends AbstractIntegrationTest {
 
     @BeforeEach
     void setup() {
+        userRepository.deleteAll();
         user = UserMocks.mockEntity(
                 "firstName",
                 "lastName",
@@ -80,42 +87,71 @@ public class UserRepositoryTest extends AbstractIntegrationTest {
 
     @Test
     @DisplayName(value = "Should find all active Users")
-    void shouldFindAllByActiveTrue() {
+    void shouldFindAllByActive() {
         // Given
         User activeUser = UserMocks.mockEntity(
-                "Active",
-                "User",
-                "1991-08-23",
-                List.of(),
-                "active@domain.com",
-                "password",
-                true,
-                true
+                "Active", "User", "1991-08-23", List.of(),
+                "active@domain.com", "password", true, true
         );
-        activeUser.setActive(true);
         userRepository.save(activeUser);
 
         User inactiveUser = UserMocks.mockEntity(
-                "Inactive",
-                "User",
-                "1991-08-23",
-                List.of(),
-                "inactive@domain.com",
-                "password",
-                true,
-                true
+                "Inactive", "User", "1991-08-23", List.of(),
+                "inactive@domain.com", "password", true, true
         );
         inactiveUser.setActive(false);
         userRepository.save(inactiveUser);
 
         // Then
-        List<User> activeUsers = userRepository.findAllByActiveTrue();
+        Page<User> activeUsersPage = userRepository.findAllByActive(true, Pageable.unpaged());
 
         // Assert
-        assertNotNull(activeUsers);
-        assertFalse(activeUsers.isEmpty());
-        assertTrue(activeUsers.get(0).getActive());
-        assertTrue(activeUsers.get(activeUsers.size() - 1).getActive());
+        assertNotNull(activeUsersPage);
+        assertEquals(1, activeUsersPage.getTotalElements());
+        assertEquals(activeUser.getUsername(), activeUsersPage.getContent().get(0).getUsername());
     }
 
+    @Test
+    @DisplayName("Should count active users by roles considering role hierarchy")
+    void shouldCountActiveUsersByRoles() {
+        // Given
+
+        User superAdmin = User.builder()
+                .firstName("Super").lastName("Admin").username("super@test.com").password("pass")
+                .birthDate(LocalDate.now().minusYears(20)).active(true)
+                .roles(new HashSet<>(Set.of(UserRole.ROLE_SUPER_ADMIN, UserRole.ROLE_ADMIN, UserRole.ROLE_USER)))
+                .build();
+        userRepository.save(superAdmin);
+
+        User adminUser = User.builder()
+                .firstName("Admin").lastName("User").username("admin@test.com").password("pass")
+                .birthDate(LocalDate.now().minusYears(20)).active(true)
+                .roles(new HashSet<>(Set.of(UserRole.ROLE_ADMIN, UserRole.ROLE_USER)))
+                .build();
+        userRepository.save(adminUser);
+
+        User regularUser = User.builder()
+                .firstName("Regular").lastName("User").username("user@test.com").password("pass")
+                .birthDate(LocalDate.now().minusYears(20)).active(true)
+                .roles(new HashSet<>(Set.of(UserRole.ROLE_USER)))
+                .build();
+        userRepository.save(regularUser);
+
+        User inactiveAdmin = User.builder()
+                .firstName("Inactive").lastName("Admin").username("inactive@test.com").password("pass")
+                .birthDate(LocalDate.now().minusYears(20)).active(false)
+                .roles(new HashSet<>(Set.of(UserRole.ROLE_ADMIN, UserRole.ROLE_USER)))
+                .build();
+        userRepository.save(inactiveAdmin);
+
+        // Then
+        long superAdminCount = userRepository.countByActiveAndRoles(true, UserRole.ROLE_SUPER_ADMIN);
+        long adminCount = userRepository.countByActiveAndRoles(true, UserRole.ROLE_ADMIN);
+        long userCount = userRepository.countByActiveAndRoles(true, UserRole.ROLE_USER);
+
+        // Assert
+        assertEquals(1, superAdminCount, "Should be one active super admin");
+        assertEquals(2, adminCount, "Should be two active admins (super admin + admin)");
+        assertEquals(3, userCount, "Should be three active users (super admin + admin + user)");
+    }
 }

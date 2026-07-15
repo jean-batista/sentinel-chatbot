@@ -465,7 +465,7 @@ public class AuthControllerTest extends AbstractIntegrationTest {
                 .when()
                 .post("/refresh")
                 .then()
-                .statusCode(403);
+                .statusCode(401);
     }
 
 }

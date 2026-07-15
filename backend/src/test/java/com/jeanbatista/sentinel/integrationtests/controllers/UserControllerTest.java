@@ -67,7 +67,7 @@ public class UserControllerTest extends AbstractIntegrationTest {
         String userToken = createTestUserAndGetToken(username, password, UserRole.ROLE_USER);
 
         specification = new RequestSpecBuilder()
-                .setBasePath("/api/v1/users")
+                .setBasePath(TestConfigs.USER_CONTROLLER_BASE_PATH)
                 .setPort(TestConfigs.SERVER_PORT)
                 .addFilter(new RequestLoggingFilter(LogDetail.ALL))
                 .addFilter(new ResponseLoggingFilter(LogDetail.ALL))

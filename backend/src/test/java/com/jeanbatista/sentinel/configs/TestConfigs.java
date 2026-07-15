@@ -11,6 +11,7 @@ public class TestConfigs {
     public static final String SYSTEM_CONFIG_CONTROLLER_BASE_PATH = "/api/v1/configs";
     public static final String CHAT_CONTROLLER_BASE_PATH = "/api/v1/chats";
     public static final String USER_CONTROLLER_BASE_PATH = "/api/v1/users";
+    public static final String ADMIN_CONTROLLER_BASE_PATH = "/api/v1/admin";
 
     public static final String HEADER_PARAM_AUTHORIZATION = "Authorization";
 

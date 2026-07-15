@@ -1,6 +1,5 @@
 package com.jeanbatista.sentinel.unittests.security;
 
-import com.jeanbatista.sentinel.domain.enums.UserRole;
 import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.mocks.UserMocks;
@@ -17,14 +16,11 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("Unit Test: CustomUserDetailsService")
 class CustomUserDetailsServiceTest {
 
     @Mock
