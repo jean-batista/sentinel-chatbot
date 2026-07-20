@@ -2,7 +2,7 @@ package com.jeanbatista.sentinel.controllers.docs;
 
 import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import com.jeanbatista.sentinel.domain.model.SystemConfig;
-import com.jeanbatista.sentinel.exceptions.ExceptionResponse;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;

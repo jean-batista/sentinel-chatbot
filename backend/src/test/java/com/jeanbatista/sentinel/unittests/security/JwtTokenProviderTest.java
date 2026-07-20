@@ -145,7 +145,7 @@ class JwtTokenProviderTest {
             jwtTokenProvider.refreshToken(tokenWithoutBearer);
         });
         
-        assertEquals("Invalid JWT Token", exception.getMessage());
+        assertEquals("Token JWT inválido", exception.getMessage());
     }
 
     @Test

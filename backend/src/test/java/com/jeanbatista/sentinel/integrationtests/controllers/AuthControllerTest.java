@@ -7,7 +7,7 @@ import com.jeanbatista.sentinel.dto.request.UserCredentialsRequestDto;
 import com.jeanbatista.sentinel.dto.request.UserInfoRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
-import com.jeanbatista.sentinel.exceptions.ExceptionResponse;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import com.jeanbatista.sentinel.integrationtests.AbstractIntegrationTest;
 import com.jeanbatista.sentinel.mocks.UserMocks;
 import io.restassured.builder.RequestSpecBuilder;
@@ -113,7 +113,7 @@ public class AuthControllerTest extends AbstractIntegrationTest {
                 .body()
                 .as(ExceptionResponse.class);
 
-        assertTrue(response.message().contains("Credenciais inválidas"));
+        assertTrue(response.message().contains("Usuário ou senha inválidos"));
     }
 
     @Test
@@ -133,7 +133,7 @@ public class AuthControllerTest extends AbstractIntegrationTest {
                 .body()
                 .as(ExceptionResponse.class);
 
-        assertTrue(response.message().contains("Credenciais inválidas"));
+        assertTrue(response.message().contains("Usuário ou senha inválidos"));
     }
 
     @Test
@@ -307,7 +307,7 @@ public class AuthControllerTest extends AbstractIntegrationTest {
                 .when()
                 .post("/register")
                 .then()
-                .statusCode(400)
+                .statusCode(409)
                 .extract()
                 .body()
                 .as(ExceptionResponse.class);
@@ -400,7 +400,7 @@ public class AuthControllerTest extends AbstractIntegrationTest {
                 .body()
                 .as(ExceptionResponse.class);
 
-        assertEquals("Invalid token", response.message());
+        assertEquals("Token inválido", response.message());
     }
 
     @Test

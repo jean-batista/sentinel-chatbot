@@ -1,7 +1,7 @@
 package com.jeanbatista.sentinel.controllers.docs;
 
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
-import com.jeanbatista.sentinel.exceptions.ExceptionResponse;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;

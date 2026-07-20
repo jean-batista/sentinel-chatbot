@@ -4,7 +4,7 @@ import com.jeanbatista.sentinel.dto.request.UserCredentialsRequestDto;
 import com.jeanbatista.sentinel.dto.request.UserInfoRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
-import com.jeanbatista.sentinel.exceptions.ExceptionResponse;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

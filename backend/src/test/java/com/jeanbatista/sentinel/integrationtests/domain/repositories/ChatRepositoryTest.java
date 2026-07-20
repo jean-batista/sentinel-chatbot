@@ -15,6 +15,8 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,6 +34,7 @@ public class ChatRepositoryTest extends AbstractIntegrationTest {
 
     @BeforeEach
     void setup() {
+        userRepository.deleteAll();
         user = UserMocks.mockEntity(
                 "firstName",
                 "lastName",
@@ -75,7 +78,8 @@ public class ChatRepositoryTest extends AbstractIntegrationTest {
         assertEquals("First Chat", secondChat.getTitle());
         assertEquals(savedUser.getId(), secondChat.getUser().getId());
 
-        assertTrue(firstChat.getCreatedAt().isAfter(secondChat.getCreatedAt()) || firstChat.getCreatedAt().isEqual(secondChat.getCreatedAt()));
+        assertTrue(firstChat.getCreatedAt().isAfter(secondChat.getCreatedAt()) ||
+                firstChat.getCreatedAt().isEqual(secondChat.getCreatedAt()));
     }
 
     @Test
@@ -106,6 +110,48 @@ public class ChatRepositoryTest extends AbstractIntegrationTest {
         assertEquals("Active Chat", firstChat.getTitle());
         assertEquals(savedUser.getId(), firstChat.getUser().getId());
         assertTrue(firstChat.getActive());
+    }
+
+    @Test
+    @DisplayName(value = "Should find by chat id and user id")
+    void findByIdAndUserId() {
+        // Given
+        User savedUser = userRepository.save(user);
+        Chat chat = ChatMocks.mockEntity("Test Chat", true, null, List.of(), true);
+        chat.setUser(savedUser);
+        Chat savedChat = chatRepository.save(chat);
+
+        // When
+        Optional<Chat> foundChatOpt = chatRepository.findByIdAndUserId(savedChat.getId(), savedUser.getId());
+        Optional<Chat> notFoundChatOpt = chatRepository.findByIdAndUserId(savedChat.getId(), UUID.randomUUID());
+
+        // Then
+        assertTrue(foundChatOpt.isPresent());
+        assertEquals(savedChat.getId(), foundChatOpt.get().getId());
+        assertTrue(notFoundChatOpt.isEmpty());
+    }
+
+    @Test
+    @DisplayName(value = "Should find by chat id and user id and active status")
+    void findByIdAndUserIdAndActive() {
+        // Given
+        User savedUser = userRepository.save(user);
+        Chat activeChat = ChatMocks.mockEntity("Active Chat", true, null, List.of(), true);
+        activeChat.setUser(savedUser);
+        Chat savedActiveChat = chatRepository.save(activeChat);
+
+        // When
+        Optional<Chat> foundActiveChat = chatRepository.findByIdAndUserIdAndActive(
+                savedActiveChat.getId(), savedUser.getId(), true
+        );
+        Optional<Chat> notFoundActiveChat = chatRepository.findByIdAndUserIdAndActive(
+                savedActiveChat.getId(), savedUser.getId(), false
+        );
+
+        // Then
+        assertTrue(foundActiveChat.isPresent());
+        assertEquals(savedActiveChat.getId(), foundActiveChat.get().getId());
+        assertTrue(notFoundActiveChat.isEmpty());
     }
 
 }

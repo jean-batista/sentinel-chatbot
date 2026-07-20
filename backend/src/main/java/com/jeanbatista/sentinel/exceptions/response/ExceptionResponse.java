@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.exceptions;
+package com.jeanbatista.sentinel.exceptions.response;
 
 import java.io.Serializable;
 import java.util.Date;

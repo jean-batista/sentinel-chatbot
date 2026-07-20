@@ -1,8 +1,10 @@
 package com.jeanbatista.sentinel.controllers.docs;
 
+import com.jeanbatista.sentinel.dto.request.ChatMessageRequestDto;
+import com.jeanbatista.sentinel.dto.request.UpdateChatTitleRequestDto;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatSummaryResponseDto;
-import com.jeanbatista.sentinel.exceptions.ExceptionResponse;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import com.jeanbatista.sentinel.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -22,7 +24,7 @@ public interface ChatControllerDocs {
             @ApiResponse(responseCode = "403", description = "Acesso negado",
                     content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
     })
-    ResponseEntity<ChatResponseDto> createChat(CustomUserDetails userDetails, String firstPrompt);
+    ResponseEntity<ChatResponseDto> createChat(CustomUserDetails userDetails, ChatMessageRequestDto firstPrompt);
 
     @Operation(summary = "Enviar uma mensagem", description = "Continua uma conversa existente enviando um novo prompt.")
     @ApiResponses(value = {
@@ -32,7 +34,11 @@ public interface ChatControllerDocs {
             @ApiResponse(responseCode = "404", description = "Chat não encontrado",
                     content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
     })
-    ResponseEntity<ChatResponseDto> processMessage(UUID chatId, CustomUserDetails userDetails, String userPrompt);
+    ResponseEntity<ChatResponseDto> processMessage(
+            UUID chatId,
+            CustomUserDetails userDetails,
+            ChatMessageRequestDto userPrompt
+    );
 
     @Operation(summary = "Obter histórico do chat", description = "Retorna todo o histórico de mensagens de um chat específico.")
     @ApiResponses(value = {
@@ -60,7 +66,11 @@ public interface ChatControllerDocs {
             @ApiResponse(responseCode = "404", description = "Chat não encontrado",
                     content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
     })
-    ResponseEntity<Void> updateChatTitle(UUID chatId, CustomUserDetails userDetails, String newTitle);
+    ResponseEntity<Void> updateChatTitle(
+            UUID chatId,
+            CustomUserDetails userDetails,
+            UpdateChatTitleRequestDto updateChatTitleRequestDto
+    );
 
     @Operation(summary = "Desativar um chat", description = "Marca um chat como inativo (não o exclui).")
     @ApiResponses(value = {

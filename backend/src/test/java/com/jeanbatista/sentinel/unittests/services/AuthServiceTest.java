@@ -126,7 +126,7 @@ public class AuthServiceTest {
 
         // Then & Assert
         Exception exception = assertThrows(InvalidTokenException.class, () -> service.refreshToken(token));
-        assertEquals("Invalid token", exception.getMessage());
+        assertEquals("Token inválido", exception.getMessage());
     }
 
     @Test
@@ -137,7 +137,7 @@ public class AuthServiceTest {
 
         // Then & Assert
         Exception exception = assertThrows(InvalidTokenException.class, () -> service.refreshToken(token));
-        assertEquals("Invalid token", exception.getMessage());
+        assertEquals("Token inválido", exception.getMessage());
     }
 
     @Test
@@ -158,7 +158,7 @@ public class AuthServiceTest {
                 () -> service.refreshToken(rawToken)
         );
 
-        assertEquals("User not found", exception.getMessage());
+        assertEquals("Usuário não encontrado " + mockAuth.getName(), exception.getMessage());
     }
 
 }

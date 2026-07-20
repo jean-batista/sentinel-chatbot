@@ -12,7 +12,6 @@ import com.jeanbatista.sentinel.dto.response.ChatMessageResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatSummaryResponseDto;
 import com.jeanbatista.sentinel.exceptions.BusinessException;
-import com.jeanbatista.sentinel.exceptions.InactiveChatException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import com.jeanbatista.sentinel.mappers.ChatMapper;
 import com.jeanbatista.sentinel.mappers.ChatMessageMapper;
@@ -58,7 +57,7 @@ public class ChatService {
     @Transactional
     public ChatResponseDto createChat(UUID userId, String firstPrompt) {
         User entity = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
 
         String title = firstPrompt.length() > 30 ? firstPrompt.substring(0, 27) + "..." : firstPrompt;
 
@@ -75,16 +74,8 @@ public class ChatService {
 
     @Transactional
     public ChatResponseDto processMessage(UUID chatId, UUID userId, String userPrompt) {
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
-
-        if (!chat.getUser().getId().equals(userId)) {
-            throw new ResourceNotFoundException("Chat not found");
-        }
-
-        if(!chat.getActive()) {
-            throw new InactiveChatException("Chat deactivated");
-        }
+        Chat chat = chatRepository.findByIdAndUserIdAndActive(chatId, userId, true)
+                .orElseThrow(() -> new ResourceNotFoundException("Chat não encontrado"));
 
         ChatMessage userMsg = ChatMessage.builder()
                 .content(userPrompt)
@@ -116,16 +107,8 @@ public class ChatService {
 
     @Transactional(readOnly = true)
     public ChatResponseDto getChatHistory(UUID chatId, UUID userId) {
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
-
-        if (!chat.getUser().getId().equals(userId)) {
-            throw new ResourceNotFoundException("Chat not found");
-        }
-
-        if(!chat.getActive()) {
-            throw new InactiveChatException("Chat deactivated");
-        }
+        Chat chat = chatRepository.findByIdAndUserIdAndActive(chatId, userId, true)
+                .orElseThrow(() -> new ResourceNotFoundException("Chat não encontrado"));
 
         List<ChatMessageResponseDto> messages = chatMessageRepository.findAllByChatIdOrderByCreatedAtAsc(chatId)
                 .stream()
@@ -138,26 +121,13 @@ public class ChatService {
     @Transactional(readOnly = true)
     public List<ChatSummaryResponseDto> findActiveChatsByUserId(UUID userId) {
         List<Chat> list = chatRepository.findAllByUserIdAndActiveTrueOrderByCreatedAtDesc(userId);
-        return list.stream().filter(Chat::getActive)
-                .map(chat -> chatMapper.toSummaryDto(chat)).toList();
+        return list.stream().map(chat -> chatMapper.toSummaryDto(chat)).toList();
     }
 
     @Transactional
     public void updateChatTitle(UUID chatId, UUID userId, String newTitle) {
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
-
-        if (!chat.getUser().getId().equals(userId)) {
-            throw new ResourceNotFoundException("Chat not found");
-        }
-
-        if(!chat.getActive()) {
-            throw new InactiveChatException("Chat deactivated");
-        }
-
-        if (newTitle == null || newTitle.isBlank()) {
-            throw new BusinessException("The chat title cannot be empty");
-        }
+        Chat chat = chatRepository.findByIdAndUserIdAndActive(chatId, userId, true)
+                .orElseThrow(() -> new ResourceNotFoundException("Chat não encontrado"));
 
         chat.setTitle(newTitle);
         chatRepository.save(chat);
@@ -165,17 +135,8 @@ public class ChatService {
 
     @Transactional
     public void deactivateChat(UUID chatId, UUID userId) {
-
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
-
-        if (!chat.getUser().getId().equals(userId)) {
-            throw new ResourceNotFoundException("Chat not found");
-        }
-
-        if(!chat.getActive()) {
-            throw new InactiveChatException("Chat deactivated");
-        }
+        Chat chat = chatRepository.findByIdAndUserIdAndActive(chatId, userId, true)
+                .orElseThrow(() -> new ResourceNotFoundException("Chat não encontrado"));
 
         chat.setActive(false);
         chatRepository.save(chat);

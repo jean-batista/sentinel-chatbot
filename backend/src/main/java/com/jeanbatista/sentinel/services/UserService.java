@@ -20,7 +20,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserService {
@@ -76,38 +79,44 @@ public class UserService {
 
     @Transactional
     public UserInfoResponseDto update(UUID id, UserProfileUpdateRequestDto userProfileUpdateRequestDto) {
-        User entity = repository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Usuário não encontrado com o id " + id)
-        );
+        User entity = getActiveUserById(id);
         update(entity, userProfileUpdateRequestDto);
         return mapper.toInfoDto(repository.save(entity));
     }
 
     @Transactional
     public void updatePassword(UUID id, UserPasswordUpdateRequestDto userPasswordUpdateRequestDto) {
-        User entity = repository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Usuário não encontrado com o id " + id)
-        );
+        User entity = getActiveUserById(id);
+
         if (!passwordEncoder.matches(userPasswordUpdateRequestDto.oldPassword(), entity.getPassword())) {
-            throw new BusinessException("A senha atual está incorreta.");
+            throw new InvalidPasswordException("A senha atual está incorreta");
         }
+
         if (passwordEncoder.matches(userPasswordUpdateRequestDto.newPassword(), entity.getPassword())) {
-            throw new BusinessException("A nova senha não pode ser igual à senha atual.");
+            throw new InvalidPasswordException("A nova senha não pode ser igual à senha atual");
         }
+
         entity.setPassword(passwordEncoder.encode(userPasswordUpdateRequestDto.newPassword()));
         repository.save(entity);
     }
 
     @Transactional
     public UserAuthInfoResponseDto updateUsername(UUID id, UserUsernameUpdateRequestDto userUsernameUpdateRequestDto) {
-        User entity = repository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Usuário não encontrado com o id " + id)
-        );
+        User entity = getActiveUserById(id);
+
         if(entity.getUsername().equals(userUsernameUpdateRequestDto.username())) {
-            throw new BusinessException("Não é possível alterar para o mesmo email");
+            throw new InvalidUsernameException("Não é possível alterar para o mesmo email");
         }
+
+        Optional<User> optional = repository.findByUsername(userUsernameUpdateRequestDto.username());
+
+        if(optional.isPresent()) {
+            throw new EmailAlreadyExistsException("Email já utilizado, por favor utilize um email válido");
+        }
+
         entity.setUsername(userUsernameUpdateRequestDto.username());
         repository.save(entity);
+
         return jwtTokenProvider.createToken(
                 entity.getId(),
                 entity.getFirstName() + " " + entity.getLastName(),
@@ -122,7 +131,7 @@ public class UserService {
                 () -> new ResourceNotFoundException("Usuário não encontrado com o id " + id)
         );
 
-        if(!entity.getActive()) throw new BusinessInactiveUserException("Usuário já desativado");
+        if(!entity.getActive()) throw new InactiveUserException("Usuário já desativado");
 
         entity.setActive(false);
         repository.save(entity);
@@ -134,7 +143,7 @@ public class UserService {
                 () -> new ResourceNotFoundException("Usuário não encontrado com o id " + id)
         );
 
-        if(entity.getActive()) throw new BusinessInactiveUserException("Usuário já ativo");
+        if(entity.getActive()) throw new InactiveUserException("Usuário já ativo");
 
         entity.setActive(true);
         repository.save(entity);
@@ -144,13 +153,7 @@ public class UserService {
 
     @Transactional
     public void promote(UUID id) {
-        User entity = repository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Usuário não encontrado com o id " + id)
-        );
-
-        if(!entity.getActive()) {
-            throw new BusinessInactiveUserException("Não é possível promover um usuário inativo");
-        }
+        User entity = getActiveUserById(id);
 
         if(entity.getRoles().contains(UserRole.ROLE_SUPER_ADMIN)) {
             throw new BusinessException("Este usuário já possui o nível mais alto de acesso e não pode ser promovido");
@@ -165,14 +168,8 @@ public class UserService {
     }
 
     @Transactional
-    public void demote(UUID userId) {
-        User entity = repository.findById(userId).orElseThrow(
-                () -> new ResourceNotFoundException("Usuário não encontrado com o id " + userId)
-        );
-
-        if(!entity.getActive()) {
-            throw new BusinessInactiveUserException("Não é possível rebaixar um usuário inativo");
-        }
+    public void demote(UUID id) {
+        User entity = getActiveUserById(id);
 
         if(!entity.getRoles().contains(UserRole.ROLE_ADMIN)) {
             throw new BusinessException("Este usuário já possui o nível mais baixo de acesso e não pode ser rebaixado");
@@ -199,6 +196,17 @@ public class UserService {
         entity.setFirstName(dto.firstName());
         entity.setLastName(dto.lastName());
         entity.setBirthDate(dto.birthDate());
+    }
+
+    private User getActiveUserById(UUID id) {
+        User entity = repository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Usuário não encontrado com o id " + id)
+        );
+
+        if (!entity.getActive()) {
+            throw new InactiveUserException("Usuário inativo");
+        }
+        return entity;
     }
 
 }

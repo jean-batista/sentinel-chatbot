@@ -1,11 +1,14 @@
 package com.jeanbatista.sentinel.controllers;
 
 import com.jeanbatista.sentinel.controllers.docs.ChatControllerDocs;
+import com.jeanbatista.sentinel.dto.request.ChatMessageRequestDto;
+import com.jeanbatista.sentinel.dto.request.UpdateChatTitleRequestDto;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatSummaryResponseDto;
 import com.jeanbatista.sentinel.security.CustomUserDetails;
 import com.jeanbatista.sentinel.services.ChatService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,8 +30,8 @@ public class ChatController implements ChatControllerDocs {
     @Override
     public ResponseEntity<ChatResponseDto> createChat(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestBody String firstPrompt) {
-        ChatResponseDto response = chatService.createChat(userDetails.getId(), firstPrompt);
+            @RequestBody ChatMessageRequestDto firstPrompt) {
+        ChatResponseDto response = chatService.createChat(userDetails.getId(), firstPrompt.prompt());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -37,8 +40,8 @@ public class ChatController implements ChatControllerDocs {
     public ResponseEntity<ChatResponseDto> processMessage(
             @PathVariable UUID chatId,
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestBody String userPrompt) {
-        ChatResponseDto response = chatService.processMessage(chatId, userDetails.getId(), userPrompt);
+            @RequestBody ChatMessageRequestDto userPrompt) {
+        ChatResponseDto response = chatService.processMessage(chatId, userDetails.getId(), userPrompt.prompt());
         return ResponseEntity.ok(response);
     }
 
@@ -63,8 +66,8 @@ public class ChatController implements ChatControllerDocs {
     public ResponseEntity<Void> updateChatTitle(
             @PathVariable UUID chatId,
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @RequestBody String newTitle) {
-        chatService.updateChatTitle(chatId, userDetails.getId(), newTitle);
+            @RequestBody @Valid UpdateChatTitleRequestDto updateChatTitleRequestDto) {
+        chatService.updateChatTitle(chatId, userDetails.getId(), updateChatTitleRequestDto.title());
         return ResponseEntity.noContent().build();
     }
 

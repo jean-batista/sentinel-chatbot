@@ -50,8 +50,6 @@ public class LinuxNvidiaProvider implements HardwareProvider {
         log.debug("Gathering metrics using Linux_NVIDIA provider. CPU: {}%, Used RAM: {} bytes",
                 String.format("%.2f", cpuLoad), usedRam);
 
-        // TODO (Future): When adding GPU metrics to DTO, you can integrate nvidia-smi command reading here.
-
         return new HardwareMetricsResponseDto(
                 Math.round(cpuLoad * 100.0) / 100.0,
                 logicalCores,

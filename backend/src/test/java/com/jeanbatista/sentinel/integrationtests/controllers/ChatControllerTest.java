@@ -6,9 +6,11 @@ import com.jeanbatista.sentinel.domain.model.Chat;
 import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.ChatRepository;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
+import com.jeanbatista.sentinel.dto.request.ChatMessageRequestDto;
+import com.jeanbatista.sentinel.dto.request.UpdateChatTitleRequestDto;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
-import com.jeanbatista.sentinel.exceptions.ExceptionResponse;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import com.jeanbatista.sentinel.integrationtests.AbstractIntegrationTest;
 import com.jeanbatista.sentinel.security.JwtTokenProvider;
 import io.restassured.builder.RequestSpecBuilder;
@@ -102,12 +104,12 @@ public class ChatControllerTest extends AbstractIntegrationTest {
     @DisplayName("Should create a chat successfully when user is authenticated")
     void shouldCreateAChatSuccessfullyWhenUserIsAuthenticated() {
         mockChatModelResponse("Olá! Como posso ajudar hoje?");
-        String firstPrompt = "Hello, IA!";
+        ChatMessageRequestDto chatMessageRequestDto = new ChatMessageRequestDto("Hello, IA!");
 
         ChatResponseDto chatResponse = given().spec(specification)
                 .header(TestConfigs.HEADER_PARAM_AUTHORIZATION, userToken)
-                .contentType(ContentType.TEXT)
-                .body(firstPrompt)
+                .contentType(TestConfigs.CONTENT_TYPE_JSON)
+                .body(chatMessageRequestDto)
                 .when()
                 .post("/create")
                 .then()
@@ -143,11 +145,12 @@ public class ChatControllerTest extends AbstractIntegrationTest {
     void shouldProcessMessageSuccessfullyWhenChatIsActive() {
         Chat chat = createActiveChatInDatabase();
         mockChatModelResponse("Resposta da IA mockada.");
+        ChatMessageRequestDto chatMessageRequestDto = new ChatMessageRequestDto("Minha nova pergunta.");
 
         given().spec(specification)
                 .header(TestConfigs.HEADER_PARAM_AUTHORIZATION, userToken)
-                .contentType(ContentType.TEXT)
-                .body("Minha nova pergunta.")
+                .contentType(TestConfigs.CONTENT_TYPE_JSON)
+                .body(chatMessageRequestDto)
                 .when()
                 .post("/{chatId}/messages", chat.getId())
                 .then()
@@ -161,11 +164,12 @@ public class ChatControllerTest extends AbstractIntegrationTest {
     @DisplayName("Should throw an exception when intruder tries to message")
     void shouldThrowAnExceptionWhenIntruderTriesToMessage() {
         Chat chat = createActiveChatInDatabase();
+        ChatMessageRequestDto chatMessageRequestDto = new ChatMessageRequestDto("Vou hackear este chat!");
 
         given().spec(specification)
                 .header(TestConfigs.HEADER_PARAM_AUTHORIZATION, intruderToken)
-                .contentType(ContentType.TEXT)
-                .body("Vou hackear este chat!")
+                .contentType(TestConfigs.CONTENT_TYPE_JSON)
+                .body(chatMessageRequestDto)
                 .when()
                 .post("/{chatId}/messages", chat.getId())
                 .then()
@@ -179,20 +183,21 @@ public class ChatControllerTest extends AbstractIntegrationTest {
         Chat chat = createActiveChatInDatabase();
         chat.setActive(false);
         chatRepository.save(chat);
+        ChatMessageRequestDto chatMessageRequestDto = new ChatMessageRequestDto("Tentando conversar com chat inativo.");
 
         var response = given().spec(specification)
                 .header(TestConfigs.HEADER_PARAM_AUTHORIZATION, userToken)
-                .contentType(ContentType.TEXT)
-                .body("Tentando conversar com chat inativo.")
+                .contentType(TestConfigs.CONTENT_TYPE_JSON)
+                .body(chatMessageRequestDto)
                 .when()
                 .post("/{chatId}/messages", chat.getId())
                 .then()
-                .statusCode(422)
+                .statusCode(404)
                 .extract()
                 .body()
                 .as(ExceptionResponse.class);
 
-        assertEquals("Chat deactivated", response.message());
+        assertEquals("Chat não encontrado", response.message());
     }
 
     @Test
@@ -232,11 +237,12 @@ public class ChatControllerTest extends AbstractIntegrationTest {
     @DisplayName("Should update chat title successfully when chat is active")
     void shouldUpdateChatTitleSuccessfullyWhenChatIsActive() {
         Chat chat = createActiveChatInDatabase();
+        UpdateChatTitleRequestDto requestDto = new UpdateChatTitleRequestDto("Novo Título Maneiro");
 
         given().spec(specification)
                 .header(TestConfigs.HEADER_PARAM_AUTHORIZATION, userToken)
-                .contentType(ContentType.TEXT)
-                .body("Novo Título Maneiro")
+                .contentType(TestConfigs.CONTENT_TYPE_JSON)
+                .body(requestDto)
                 .when()
                 .patch("/{chatId}/title", chat.getId())
                 .then()

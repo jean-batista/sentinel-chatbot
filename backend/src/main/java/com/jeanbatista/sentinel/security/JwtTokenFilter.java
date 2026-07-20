@@ -1,7 +1,7 @@
 package com.jeanbatista.sentinel.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jeanbatista.sentinel.exceptions.ExceptionResponse;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;

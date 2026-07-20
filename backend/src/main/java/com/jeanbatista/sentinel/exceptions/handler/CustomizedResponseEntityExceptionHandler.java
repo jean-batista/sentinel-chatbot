@@ -1,6 +1,7 @@
 package com.jeanbatista.sentinel.exceptions.handler;
 
 import com.jeanbatista.sentinel.exceptions.*;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -45,7 +46,7 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
                 new Date(),
                 ex.getMessage(),
                 request.getDescription(false));
-        return new ResponseEntity<>(exceptionResponse, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(exceptionResponse, HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(InvalidTokenException.class)
@@ -57,17 +58,8 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
         return new ResponseEntity<>(exceptionResponse, HttpStatus.UNAUTHORIZED);
     }
 
-    @ExceptionHandler(BadCredentialsException.class)
-    public final ResponseEntity<ExceptionResponse> handleBadCredentialsExceptions(Exception ex, WebRequest request) {
-        ExceptionResponse exceptionResponse = new ExceptionResponse(
-                new Date(),
-                "Credenciais inválidas",
-                request.getDescription(false));
-        return new ResponseEntity<>(exceptionResponse, HttpStatus.UNAUTHORIZED);
-    }
-
-    @ExceptionHandler(InactiveChatException.class)
-    public final ResponseEntity<ExceptionResponse> handleInactiveChatExceptions(Exception ex, WebRequest request) {
+    @ExceptionHandler(InvalidPasswordException.class)
+    public final ResponseEntity<ExceptionResponse> handleInvalidPasswordExceptions(Exception ex, WebRequest request) {
         ExceptionResponse exceptionResponse = new ExceptionResponse(
                 new Date(),
                 ex.getMessage(),
@@ -75,8 +67,17 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
         return new ResponseEntity<>(exceptionResponse, HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
-    @ExceptionHandler(AuthenticationInactiveUserException.class)
-    public final ResponseEntity<ExceptionResponse> handleAuthenticationInactiveUserExceptions(Exception ex, WebRequest request) {
+    @ExceptionHandler(InvalidUsernameException.class)
+    public final ResponseEntity<ExceptionResponse> handleInvalidUsernameExceptions(Exception ex, WebRequest request) {
+        ExceptionResponse exceptionResponse = new ExceptionResponse(
+                new Date(),
+                ex.getMessage(),
+                request.getDescription(false));
+        return new ResponseEntity<>(exceptionResponse, HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    @ExceptionHandler(UnauthorizedUserException.class)
+    public final ResponseEntity<ExceptionResponse> handleUnauthorizedUserExceptions(Exception ex, WebRequest request) {
         ExceptionResponse exceptionResponse = new ExceptionResponse(
                 new Date(),
                 ex.getMessage(),
@@ -84,8 +85,8 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
         return new ResponseEntity<>(exceptionResponse, HttpStatus.UNAUTHORIZED);
     }
 
-    @ExceptionHandler(BusinessInactiveUserException.class)
-    public final ResponseEntity<ExceptionResponse> handleBusinessInactiveUserExceptions(Exception ex, WebRequest request) {
+    @ExceptionHandler(InactiveUserException.class)
+    public final ResponseEntity<ExceptionResponse> handleInactiveUserExceptions(Exception ex, WebRequest request) {
         ExceptionResponse exceptionResponse = new ExceptionResponse(
                 new Date(),
                 ex.getMessage(),
@@ -99,7 +100,7 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
                 new Date(),
                 ex.getMessage(),
                 request.getDescription(false));
-        return new ResponseEntity<>(exceptionResponse, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(exceptionResponse, HttpStatus.CONFLICT);
     }
 
     @Override

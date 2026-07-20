@@ -5,7 +5,7 @@ import com.jeanbatista.sentinel.domain.enums.UserRole;
 import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
-import com.jeanbatista.sentinel.exceptions.ExceptionResponse;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import com.jeanbatista.sentinel.integrationtests.AbstractIntegrationTest;
 import com.jeanbatista.sentinel.security.JwtTokenProvider;
 import io.restassured.builder.RequestSpecBuilder;
@@ -235,7 +235,7 @@ public class AdminControllerTest extends AbstractIntegrationTest {
                 .then().statusCode(422)
                 .extract().body().as(ExceptionResponse.class);
 
-        assertEquals("Não é possível promover um usuário inativo", response.message());
+        assertEquals("Usuário inativo", response.message());
     }
 
     @Test
@@ -248,7 +248,7 @@ public class AdminControllerTest extends AbstractIntegrationTest {
                 .header(TestConfigs.HEADER_PARAM_AUTHORIZATION, superAdminToken)
                 .pathParam("id", superAdminUser.getId())
                 .when().patch("/users/{id}/promote")
-                .then().statusCode(400)
+                .then().statusCode(409)
                 .extract().body().as(ExceptionResponse.class);
 
         assertEquals("Este usuário já possui o nível mais alto de acesso e não pode ser promovido", response.message());
@@ -290,7 +290,7 @@ public class AdminControllerTest extends AbstractIntegrationTest {
                 .header(TestConfigs.HEADER_PARAM_AUTHORIZATION, superAdminToken)
                 .pathParam("id", targetUser.getId())
                 .when().patch("/users/{id}/demote")
-                .then().statusCode(400)
+                .then().statusCode(409)
                 .extract().body().as(ExceptionResponse.class);
 
         assertEquals("Este usuário já possui o nível mais baixo de acesso e não pode ser rebaixado", response.message());

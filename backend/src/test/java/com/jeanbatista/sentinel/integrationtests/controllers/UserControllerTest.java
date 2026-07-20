@@ -9,7 +9,7 @@ import com.jeanbatista.sentinel.dto.request.UserProfileUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.request.UserUsernameUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
-import com.jeanbatista.sentinel.exceptions.ExceptionResponse;
+import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import com.jeanbatista.sentinel.integrationtests.AbstractIntegrationTest;
 import com.jeanbatista.sentinel.mocks.UserMocks;
 import com.jeanbatista.sentinel.security.JwtTokenProvider;
@@ -18,12 +18,7 @@ import io.restassured.filter.log.LogDetail;
 import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.specification.RequestSpecification;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -300,12 +295,12 @@ public class UserControllerTest extends AbstractIntegrationTest {
                 .when()
                 .patch("/me/password")
                 .then()
-                .statusCode(400)
+                .statusCode(422)
                 .extract()
                 .body()
                 .as(ExceptionResponse.class);
 
-        assertEquals("A nova senha não pode ser igual à senha atual.", response.message());
+        assertEquals("A nova senha não pode ser igual à senha atual", response.message());
     }
 
     @Test
@@ -319,12 +314,12 @@ public class UserControllerTest extends AbstractIntegrationTest {
                 .when()
                 .patch("/me/password")
                 .then()
-                .statusCode(400)
+                .statusCode(422)
                 .extract()
                 .body()
                 .as(ExceptionResponse.class);
 
-        assertEquals("A senha atual está incorreta.", response.message());
+        assertEquals("A senha atual está incorreta", response.message());
     }
 
     @Test
@@ -401,12 +396,33 @@ public class UserControllerTest extends AbstractIntegrationTest {
                 .when()
                 .patch("/me/email")
                 .then()
-                .statusCode(400)
+                .statusCode(422)
                 .extract()
                 .body()
                 .as(ExceptionResponse.class);
 
         assertEquals("Não é possível alterar para o mesmo email", response.message());
+    }
+
+    @Test
+    @Order(18)
+    @DisplayName("Should throw an exception updating the user username when the new username already exists")
+    public void shouldThrowExceptionWhenUpdatingUsernameWithExistingUsername() {
+        createTestUserAndGetToken("existing.email@test.com", "password", UserRole.ROLE_USER);
+
+        UserUsernameUpdateRequestDto usernameDto = new UserUsernameUpdateRequestDto("existing.email@test.com");
+
+        var response = given().spec(specification)
+                .body(usernameDto)
+                .when()
+                .patch("/me/email")
+                .then()
+                .statusCode(409)
+                .extract()
+                .body()
+                .as(ExceptionResponse.class);
+
+        assertEquals("Email já utilizado, por favor utilize um email válido", response.message());
     }
 
     private String createTestUserAndGetToken(String username, String password, UserRole role) {

@@ -9,10 +9,7 @@ import com.jeanbatista.sentinel.dto.request.UserProfileUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.request.UserUsernameUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
-import com.jeanbatista.sentinel.exceptions.BusinessException;
-import com.jeanbatista.sentinel.exceptions.BusinessInactiveUserException;
-import com.jeanbatista.sentinel.exceptions.EmailAlreadyExistsException;
-import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
+import com.jeanbatista.sentinel.exceptions.*;
 import com.jeanbatista.sentinel.mappers.UserMapper;
 import com.jeanbatista.sentinel.mocks.UserMocks;
 import com.jeanbatista.sentinel.security.JwtTokenProvider;
@@ -275,30 +272,36 @@ public class UserServiceTest {
     }
 
     @Test
-    @DisplayName("Should throw BusinessException when actual user password is incorrect")
-    void shouldThrowBusinessExceptionWhenActualUserPasswordIsIncorrect() {
+    @DisplayName("Should throw InvalidPasswordException when actual user password is incorrect")
+    void shouldThrowWhenActualUserPasswordIsIncorrect() {
         UserPasswordUpdateRequestDto passwordDto = new UserPasswordUpdateRequestDto("wrongOldPassword", "newPassword");
         when(repository.findById(userId)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(passwordDto.oldPassword(), user.getPassword())).thenReturn(false);
 
-        Exception exception = assertThrows(BusinessException.class, () -> service.updatePassword(userId, passwordDto));
+        Exception exception = assertThrows(
+                InvalidPasswordException.class,
+                () -> service.updatePassword(userId, passwordDto)
+        );
 
-        assertEquals("A senha atual está incorreta.", exception.getMessage());
+        assertEquals("A senha atual está incorreta", exception.getMessage());
         verify(repository, times(1)).findById(userId);
         verify(repository, never()).save(any(User.class));
     }
 
     @Test
-    @DisplayName("Should throw BusinessException when the new user password and user actual password are the same")
-    void shouldThrowBusinessExceptionWhenTheNewUserPasswordAndUserActualPasswordAreTheSame() {
+    @DisplayName("Should throw InvalidPasswordException when the new user password and user actual password are the same")
+    void shouldThrowInvalidPasswordExceptionWhenTheNewUserPasswordAndUserActualPasswordAreTheSame() {
         UserPasswordUpdateRequestDto passwordDto = new UserPasswordUpdateRequestDto("oldPassword", "newPassword");
         when(repository.findById(userId)).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(passwordDto.oldPassword(), user.getPassword())).thenReturn(true);
         when(passwordEncoder.matches(passwordDto.newPassword(), user.getPassword())).thenReturn(true);
 
-        Exception exception = assertThrows(BusinessException.class, () -> service.updatePassword(userId, passwordDto));
+        Exception exception = assertThrows(
+                InvalidPasswordException.class,
+                () -> service.updatePassword(userId, passwordDto)
+        );
 
-        assertEquals("A nova senha não pode ser igual à senha atual.", exception.getMessage());
+        assertEquals("A nova senha não pode ser igual à senha atual", exception.getMessage());
         verify(repository, times(1)).findById(userId);
         verify(repository, never()).save(any(User.class));
     }
@@ -333,15 +336,38 @@ public class UserServiceTest {
     }
 
     @Test
-    @DisplayName("Should throw BusinessException when the new user username and user actual username are the same")
-    void shouldThrowBusinessExceptionWhenTheNewUserUsernameAndUserActualUsernameAreTheSame() {
+    @DisplayName("Should throw InvalidUsernameException when the new user username and user actual username are the same")
+    void shouldThrowInvalidUsernameExceptionWhenTheNewUserUsernameAndUserActualUsernameAreTheSame() {
         UserUsernameUpdateRequestDto usernameDto = new UserUsernameUpdateRequestDto(user.getUsername());
         when(repository.findById(userId)).thenReturn(Optional.of(user));
 
-        Exception exception = assertThrows(BusinessException.class, () -> service.updateUsername(userId, usernameDto));
+        Exception exception = assertThrows(
+                InvalidUsernameException.class,
+                () -> service.updateUsername(userId, usernameDto)
+        );
 
         assertEquals("Não é possível alterar para o mesmo email", exception.getMessage());
         verify(repository, times(1)).findById(userId);
+        verify(repository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should throw EmailAlreadyExistsException when updating to an existing username")
+    void shouldThrowEmailAlreadyExistsExceptionWhenUpdatingToAnExistingUsername() {
+        UserUsernameUpdateRequestDto usernameDto = new UserUsernameUpdateRequestDto("existing.username@test.com");
+        User existingUser = new User();
+        
+        when(repository.findById(userId)).thenReturn(Optional.of(user));
+        when(repository.findByUsername(usernameDto.username())).thenReturn(Optional.of(existingUser));
+
+        Exception exception = assertThrows(
+                EmailAlreadyExistsException.class,
+                () -> service.updateUsername(userId, usernameDto)
+        );
+
+        assertEquals("Email já utilizado, por favor utilize um email válido", exception.getMessage());
+        verify(repository, times(1)).findById(userId);
+        verify(repository, times(1)).findByUsername(usernameDto.username());
         verify(repository, never()).save(any(User.class));
     }
 
@@ -378,7 +404,7 @@ public class UserServiceTest {
         when(repository.findById(any(UUID.class))).thenReturn(Optional.of(user));
 
         Exception exception = assertThrows(
-                BusinessInactiveUserException.class,
+                InactiveUserException.class,
                 () -> service.deactivate(userId)
         );
 
@@ -421,7 +447,7 @@ public class UserServiceTest {
         when(repository.findById(userId)).thenReturn(Optional.of(user));
 
         Exception exception = assertThrows(
-                BusinessInactiveUserException.class,
+                InactiveUserException.class,
                 () -> service.reactivate(userId)
         );
 
@@ -474,11 +500,11 @@ public class UserServiceTest {
         when(repository.findById(userId)).thenReturn(Optional.of(user));
 
         Exception exception = assertThrows(
-                BusinessInactiveUserException.class,
+                InactiveUserException.class,
                 () -> service.promote(userId)
         );
 
-        assertEquals("Não é possível promover um usuário inativo", exception.getMessage());
+        assertEquals("Usuário inativo", exception.getMessage());
         verify(repository, never()).save(any(User.class));
     }
 
@@ -545,11 +571,11 @@ public class UserServiceTest {
         when(repository.findById(userId)).thenReturn(Optional.of(user));
 
         Exception exception = assertThrows(
-                BusinessInactiveUserException.class,
+                InactiveUserException.class,
                 () -> service.demote(userId)
         );
 
-        assertEquals("Não é possível rebaixar um usuário inativo", exception.getMessage());
+        assertEquals("Usuário inativo", exception.getMessage());
         verify(repository, never()).save(any(User.class));
     }
 

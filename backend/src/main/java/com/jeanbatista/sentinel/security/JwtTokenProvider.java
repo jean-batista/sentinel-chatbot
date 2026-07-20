@@ -58,7 +58,7 @@ public class JwtTokenProvider {
     }
 
     public UserAuthInfoResponseDto refreshToken(String refreshToken) {
-        if(!refreshToken.contains("Bearer ")) throw new InvalidTokenException("Invalid JWT Token");
+        if(!refreshToken.contains("Bearer ")) throw new InvalidTokenException("Token JWT inválido");
         String token = refreshToken.substring("Bearer ".length());
         JWTVerifier verifier = JWT.require(algorithm).build();
         DecodedJWT decodedJWT = verifier.verify(token);
