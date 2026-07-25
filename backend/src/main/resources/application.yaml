@@ -1,3 +1,6 @@
+root:
+  username: ${ROOT_USERNAME}
+  password: ${ROOT_PASSWORD}
 security:
   jwt:
     token:
