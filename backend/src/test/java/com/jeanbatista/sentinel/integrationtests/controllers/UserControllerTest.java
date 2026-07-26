@@ -12,7 +12,7 @@ import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
 import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import com.jeanbatista.sentinel.integrationtests.AbstractIntegrationTest;
 import com.jeanbatista.sentinel.mocks.UserMocks;
-import com.jeanbatista.sentinel.security.JwtTokenProvider;
+import com.jeanbatista.sentinel.security.jwt.JwtTokenProvider;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.filter.log.LogDetail;
 import io.restassured.filter.log.RequestLoggingFilter;

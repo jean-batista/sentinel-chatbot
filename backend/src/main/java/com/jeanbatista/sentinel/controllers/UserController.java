@@ -6,7 +6,7 @@ import com.jeanbatista.sentinel.dto.request.UserProfileUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.request.UserUsernameUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
-import com.jeanbatista.sentinel.security.CustomUserDetails;
+import com.jeanbatista.sentinel.security.details.CustomUserDetails;
 import com.jeanbatista.sentinel.services.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

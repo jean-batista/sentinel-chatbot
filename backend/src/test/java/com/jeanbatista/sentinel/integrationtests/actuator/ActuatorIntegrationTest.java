@@ -6,7 +6,7 @@ import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.integrationtests.AbstractIntegrationTest;
-import com.jeanbatista.sentinel.security.JwtTokenProvider;
+import com.jeanbatista.sentinel.security.jwt.JwtTokenProvider;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.filter.log.LogDetail;
 import io.restassured.filter.log.RequestLoggingFilter;

@@ -11,7 +11,7 @@ import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
 import com.jeanbatista.sentinel.exceptions.*;
 import com.jeanbatista.sentinel.mappers.UserMapper;
-import com.jeanbatista.sentinel.security.JwtTokenProvider;
+import com.jeanbatista.sentinel.security.jwt.JwtTokenProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

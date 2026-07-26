@@ -1,7 +1,7 @@
 package com.jeanbatista.sentinel.configs;
 
-import com.jeanbatista.sentinel.security.JwtTokenFilter;
-import com.jeanbatista.sentinel.security.JwtTokenProvider;
+import com.jeanbatista.sentinel.security.jwt.JwtTokenFilter;
+import com.jeanbatista.sentinel.security.jwt.JwtTokenProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

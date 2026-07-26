@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.security;
+package com.jeanbatista.sentinel.security.details;
 
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;

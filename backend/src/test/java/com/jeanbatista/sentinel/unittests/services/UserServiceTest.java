@@ -12,7 +12,7 @@ import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
 import com.jeanbatista.sentinel.exceptions.*;
 import com.jeanbatista.sentinel.mappers.UserMapper;
 import com.jeanbatista.sentinel.mocks.UserMocks;
-import com.jeanbatista.sentinel.security.JwtTokenProvider;
+import com.jeanbatista.sentinel.security.jwt.JwtTokenProvider;
 import com.jeanbatista.sentinel.services.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

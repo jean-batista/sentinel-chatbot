@@ -1,6 +1,9 @@
 root:
   username: ${ROOT_USERNAME}
   password: ${ROOT_PASSWORD}
+chat:
+  encryption:
+    secret-key: ${CHAT_ENCRYPTION_SECRET_KEY}
 security:
   jwt:
     token:

@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.security;
+package com.jeanbatista.sentinel.security.details;
 
 import com.jeanbatista.sentinel.domain.model.User;
 import org.springframework.security.core.GrantedAuthority;

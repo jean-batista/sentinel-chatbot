@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.security;
+package com.jeanbatista.sentinel.security.jwt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;

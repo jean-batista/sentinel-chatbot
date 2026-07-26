@@ -1,7 +1,7 @@
-package com.jeanbatista.sentinel.unittests.security;
+package com.jeanbatista.sentinel.unittests.security.jwt;
 
-import com.jeanbatista.sentinel.security.JwtTokenFilter;
-import com.jeanbatista.sentinel.security.JwtTokenProvider;
+import com.jeanbatista.sentinel.security.jwt.JwtTokenFilter;
+import com.jeanbatista.sentinel.security.jwt.JwtTokenProvider;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.BeforeEach;

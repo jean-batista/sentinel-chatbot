@@ -1,9 +1,15 @@
+root:
+  username: "admin@admin.com"
+  password: "my-secret-password"
+chat:
+  encryption:
+    secret-key: "chat-secret-key-test"
 server:
   port: 8888
 security:
   jwt:
     token:
-      secret-key: "secret-key-test"
+      secret-key: "token-secret-key-test"
       expire-length: 3600000
 spring:
   application:

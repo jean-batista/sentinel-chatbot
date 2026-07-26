@@ -6,7 +6,7 @@ import com.jeanbatista.sentinel.dto.request.UserUsernameUpdateRequestDto;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.dto.response.UserInfoResponseDto;
 import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
-import com.jeanbatista.sentinel.security.CustomUserDetails;
+import com.jeanbatista.sentinel.security.details.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

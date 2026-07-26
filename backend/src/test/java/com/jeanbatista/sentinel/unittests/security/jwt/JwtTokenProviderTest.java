@@ -1,9 +1,9 @@
-package com.jeanbatista.sentinel.unittests.security;
+package com.jeanbatista.sentinel.unittests.security.jwt;
 
 import com.jeanbatista.sentinel.domain.enums.UserRole;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.exceptions.InvalidTokenException;
-import com.jeanbatista.sentinel.security.JwtTokenProvider;
+import com.jeanbatista.sentinel.security.jwt.JwtTokenProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

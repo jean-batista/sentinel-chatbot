@@ -5,7 +5,7 @@ import com.jeanbatista.sentinel.dto.request.ChatMessageRequestDto;
 import com.jeanbatista.sentinel.dto.request.UpdateChatTitleRequestDto;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatSummaryResponseDto;
-import com.jeanbatista.sentinel.security.CustomUserDetails;
+import com.jeanbatista.sentinel.security.details.CustomUserDetails;
 import com.jeanbatista.sentinel.services.ChatService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

@@ -1,10 +1,10 @@
-package com.jeanbatista.sentinel.unittests.security;
+package com.jeanbatista.sentinel.unittests.security.details;
 
 import com.jeanbatista.sentinel.domain.model.User;
 import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.mocks.UserMocks;
-import com.jeanbatista.sentinel.security.CustomUserDetails;
-import com.jeanbatista.sentinel.security.CustomUserDetailsService;
+import com.jeanbatista.sentinel.security.details.CustomUserDetails;
+import com.jeanbatista.sentinel.security.details.CustomUserDetailsService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

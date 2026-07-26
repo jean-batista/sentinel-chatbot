@@ -5,7 +5,7 @@ import com.jeanbatista.sentinel.dto.request.UpdateChatTitleRequestDto;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatSummaryResponseDto;
 import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
-import com.jeanbatista.sentinel.security.CustomUserDetails;
+import com.jeanbatista.sentinel.security.details.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

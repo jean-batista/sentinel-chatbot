@@ -1,4 +1,4 @@
-package com.jeanbatista.sentinel.security;
+package com.jeanbatista.sentinel.security.jwt;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;

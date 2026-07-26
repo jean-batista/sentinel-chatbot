@@ -1,6 +1,7 @@
 package com.jeanbatista.sentinel.domain.model;
 
 import com.jeanbatista.sentinel.domain.enums.MessageRole;
+import com.jeanbatista.sentinel.security.converters.MessageCryptoConverter;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,6 +25,7 @@ public class ChatMessage {
     private UUID id;
 
     @Column(nullable = false, columnDefinition = "TEXT")
+    @Convert(converter = MessageCryptoConverter.class)
     private String content;
 
     @Enumerated(EnumType.STRING)
