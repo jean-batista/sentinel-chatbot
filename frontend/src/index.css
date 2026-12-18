@@ -1,1 +1,36 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.bg-grid {
+  background-image: radial-gradient(circle, #1e293b 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+.security-shield {
+  filter: drop-shadow(0 0 20px rgba(6, 182, 212, 0.3));
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 30px rgba(6, 182, 212, 0.2);
+}
+
+.scan-line {
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #06b6d4, transparent);
+  position: absolute;
+  animation: scan 3s linear infinite;
+}
+
+@keyframes scan {
+  0% {
+    top: 0%;
+  }
+  100% {
+    top: 100%;
+  }
+}

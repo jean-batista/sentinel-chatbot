@@ -1,9 +1,11 @@
+import { Home } from './pages/Landing';
+
 function App() {
   return (
     <>
-      <h1>Hello, World!</h1>
+      <Home />
     </>
-  )
+  );
 }
 
 export default App;
