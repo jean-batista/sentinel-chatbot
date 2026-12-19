@@ -1,32 +1,44 @@
+import { Link } from "react-router-dom";
+
+/**
+ * Barra de navegação principal do Sentinel.
+ * Integrada ao React Router para navegação entre Home, Login e seções da Landing Page.
+ */
 export const Navbar = () => {
   return (
-    <nav className='flex justify-between items-center px-8 py-6 max-w-7xl mx-auto'>
-      {/* Logo */}
-      <div className='flex items-center gap-2'>
-        <div className='flex items-center justify-center rounded-lg bg-cyan-500 px-2.5 py-1 shadow-[0_0_15px_rgba(6,182,212,0.5)]'>
-          <span className='text-xl font-bold text-black'>S</span>
+    <header className="w-full">
+      <nav className="mx-auto flex w-full max-w-7xl items-center justify-between px-8 py-6">
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2 transition hover:opacity-90">
+          <div className="flex items-center justify-center rounded-lg bg-cyan-500 px-2.5 py-1 shadow-[0_0_15px_rgba(6,182,212,0.5)]">
+            <span className="text-xl font-bold text-black">S</span>
+          </div>
+          <span className="text-xl font-bold uppercase tracking-tight">
+            Sentinel
+          </span>
+        </Link>
+
+        {/* Links de navegação (âncoras funcionando a partir de qualquer rota) */}
+        <div className="hidden gap-8 font-medium text-neutral-400 md:flex">
+          <a href="/#recursos" className="transition hover:text-cyan-400">
+            Recursos
+          </a>
+          <a href="/#seguranca" className="transition hover:text-cyan-400">
+            Segurança
+          </a>
+          <a href="/#sobre" className="transition hover:text-cyan-400">
+            Sobre
+          </a>
         </div>
-        <span className='text-xl font-bold tracking-tight uppercase'>
-          Sentinel
-        </span>
-      </div>
-      <div className='flex gap-8 text-neutral-400 font-medium'>
-        <a href='#' className='hover:text-cyan-400 transition'>
-          Recursos
-        </a>
-        <a href='#' className='hover:text-cyan-400 transition'>
-          Segurança
-        </a>
-        <a href='#' className='hover:text-cyan-400 transition'>
-          Sobre
-        </a>
-      </div>
-      <a
-        href='#'
-        className='bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-2 rounded-full font-semibold transition-all shadow-lg'
-      >
-        Login
-      </a>
-    </nav>
+
+        {/* Botão de ação principal */}
+        <Link
+          to="/login"
+          className="rounded-full bg-cyan-600 px-6 py-2 font-semibold text-white shadow-lg transition-all hover:bg-cyan-500"
+        >
+          Login
+        </Link>
+      </nav>
+    </header>
   );
 };

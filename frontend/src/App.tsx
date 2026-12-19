@@ -1,9 +1,9 @@
-import { Home } from './pages/Landing';
+import { MainRouter } from './routers/MainRouter';
 
 function App() {
   return (
     <>
-      <Home />
+      <MainRouter />
     </>
   );
 }
