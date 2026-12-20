@@ -1,24 +1,31 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Chat } from "../../pages/Chat";
 import { Home } from "../../pages/Landing";
 import { Login } from "../../pages/Login";
 import { Register } from "../../pages/Register";
+import { AuthTemplate } from "../../templates/AuthTemplate";
 import { MainTemplate } from "../../templates/MainTemplate";
 
 /**
  * Roteador principal da aplicação Sentinel.
- * Utiliza o MainTemplate como rota pai (Layout Route) para envolver
- * as páginas públicas com Navbar e Footer automaticamente.
+ * - MainTemplate: páginas públicas (com Navbar e Footer).
+ * - AuthTemplate: área logada em tela cheia (sem Navbar e Footer públicos).
  */
 export function MainRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Rotas que compartilham o mesmo Navbar e Footer */}
+        {/* Rotas públicas */}
         <Route element={<MainTemplate />}>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="*" element={<Home />} />
+        </Route>
+
+        {/* Rotas autenticadas */}
+        <Route element={<AuthTemplate />}>
+          <Route path="/chat" element={<Chat />} />
         </Route>
       </Routes>
     </BrowserRouter>
