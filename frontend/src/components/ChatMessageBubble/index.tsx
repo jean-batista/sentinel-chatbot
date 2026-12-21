@@ -1,13 +1,5 @@
 import { Bot, User } from "lucide-react";
-
-type MessageRole = "USER" | "ASSISTANT";
-
-interface Message {
-  id: string;
-  role: MessageRole;
-  content: string;
-  timestamp: string;
-}
+import type { Message } from "../../interfaces/chat";
 
 export const ChatMessageBubble = ({ message }: { message: Message }) => {
   const isUser = message.role === "USER";

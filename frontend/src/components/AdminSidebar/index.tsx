@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import { NAV_ITEMS } from "../../mock/admin";
 import { ArrowLeftCircle, X } from "lucide-react";
-
-type AdminTab = "users" | "metrics" | "settings";
+import type { AdminTab } from "../../types/admin";
 
 interface AdminSidebarProps {
   activeTab: AdminTab;

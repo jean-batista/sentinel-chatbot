@@ -7,28 +7,14 @@ import { ChatSidebar } from "../../components/ChatSidebar";
 import { ChatHeader } from "../../components/ChatHeader";
 import { ChatMessageBubble } from "../../components/ChatMessageBubble";
 import { ChatInput } from "../../components/ChatInput";
-
-type MessageRole = "USER" | "ASSISTANT";
-
-interface Message {
-  id: string;
-  role: MessageRole;
-  content: string;
-  timestamp: string;
-}
-
-interface ChatSession {
-  id: string;
-  title: string;
-  messages: Message[];
-}
+import type { ChatSession, Message } from "../../interfaces/chat";
 
 const getCurrentTime = () =>
   new Date().toLocaleTimeString("pt-BR", {
     hour: "2-digit",
     minute: "2-digit",
-  });
-
+  }
+);
 
 export const Chat = () => {
   const [sessions, setSessions] = useState<ChatSession[]>(INITIAL_SESSIONS);

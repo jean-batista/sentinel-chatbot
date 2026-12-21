@@ -1,22 +1,13 @@
 import { ArrowDown, ArrowUp, Power } from "lucide-react";
 import { ROLE_LABELS, ROLE_STYLES } from "../../mock/admin";
+import type { AdminUser } from "../../interfaces/user";
+import type { UserRole } from "../../types/user";
 
 interface AdminUsersTabProps {
   users: AdminUser[];
   onPromote: (id: string) => void;
   onDemote: (id: string) => void;
   onToggleActive: (id: string) => void;
-}
-
-type UserRole = "ROLE_USER" | "ROLE_ADMIN" | "ROLE_SUPER_ADMIN";
-
-interface AdminUser {
-  id: string;
-  firstName: string;
-  lastName: string;
-  username: string;
-  active: boolean;
-  roles: UserRole[];
 }
 
 const getInitials = (first: string, last: string) =>

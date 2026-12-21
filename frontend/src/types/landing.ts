@@ -1,0 +1,1 @@
+export type PillColor = 'green' | 'blue' | 'cyan' | 'indigo' | 'orange' | 'red';

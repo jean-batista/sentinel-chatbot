@@ -1,14 +1,16 @@
-type Color = 'green' | 'blue' | 'cyan' | 'indigo' | 'orange' | 'red';
+import type { PillColor } from '../../types/landing';
+import { getPillDotColor } from '../../utils/colorConverter';
 
-type CustomCircleIconProps = {
+type CardWithCircleProps = {
   content: string;
-  color: Color;
+  color: PillColor;
 };
 
-export const CardWithCircle = ({ content, color }: CustomCircleIconProps) => {
+export const CardWithCircle = ({ content, color }: CardWithCircleProps) => {
   return (
-    <span className='tech-pill px-6 py-3 rounded-xl border border-neutral-800 flex items-center gap-2'>
-      <span className={`w-2 h-2 rounded-full bg-${color}-500`}></span> {content}
+    <span className='tech-pill flex items-center gap-2 rounded-xl border border-neutral-800 px-6 py-3'>
+      <span className={`h-2 w-2 rounded-full ${getPillDotColor(color)}`} />
+      <span>{content}</span>
     </span>
   );
 };

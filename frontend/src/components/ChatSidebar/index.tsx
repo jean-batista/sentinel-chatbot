@@ -1,20 +1,6 @@
 import { LogOut, MessageSquare, Plus, Settings, Trash2, X } from "lucide-react";
 import { Link } from "react-router-dom";
-
-type MessageRole = "USER" | "ASSISTANT";
-
-interface Message {
-  id: string;
-  role: MessageRole;
-  content: string;
-  timestamp: string;
-}
-
-interface ChatSession {
-  id: string;
-  title: string;
-  messages: Message[];
-}
+import type { ChatSession } from "../../interfaces/chat";
 
 interface ChatSidebarProps {
   sessions: ChatSession[];
