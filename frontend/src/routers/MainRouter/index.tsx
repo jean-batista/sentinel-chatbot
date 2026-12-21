@@ -5,6 +5,8 @@ import { Login } from "../../pages/Login";
 import { Register } from "../../pages/Register";
 import { AuthTemplate } from "../../templates/AuthTemplate";
 import { MainTemplate } from "../../templates/MainTemplate";
+import { Settings } from "../../pages/Settings";
+import { Admin } from "../../pages/Admin";
 
 /**
  * Roteador principal da aplicação Sentinel.
@@ -26,6 +28,8 @@ export function MainRouter() {
         {/* Rotas autenticadas */}
         <Route element={<AuthTemplate />}>
           <Route path="/chat" element={<Chat />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/admin" element={<Admin />} />
         </Route>
       </Routes>
     </BrowserRouter>
