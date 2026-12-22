@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Mail } from 'lucide-react';
 import { AuthCardLayout } from '../../components/AuthCardLayout';
 import { Button } from '../../components/Button';
@@ -7,8 +7,14 @@ import { InputField } from '../../components/InputField';
 import { PasswordField } from '../../components/PasswordField';
 import type { LoginPayload } from '../../interfaces/auth';
 import { notify } from '../../adapters/notify';
+import { useAuth } from '../../contexts/AuthContext';
+import { ApiError } from '../../adapters/httpClient';
 
 export const Login = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [formData, setFormData] = useState<LoginPayload>({
     username: '',
     password: '',
@@ -20,20 +26,31 @@ export const Login = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (!formData.username.trim() || !formData.password.trim()) {
-      notify.error('Preencha o e-mail e a palavra-passe.');
+    const username = formData.username;
+    const password = formData.password;
+
+    if (!username.trim() || !password.trim()) {
+      notify.error('Preencha e-mail e senha.');
       return;
     }
 
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      notify.success('Login validado! (mock Fase 3)');
-      console.log('Payload pronto para POST /api/auth/login:', formData);
-    }, 800);
+    try {
+      setIsSubmitting(true);
+      await login({ username: username.trim(), password });
+      notify.success('Login realizado com sucesso!');
+      navigate('/chat');
+    } catch (error) {
+      if (error instanceof ApiError) {
+        notify.error(error.message);
+      } else {
+        notify.error('Não foi possível conectar ao servidor.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

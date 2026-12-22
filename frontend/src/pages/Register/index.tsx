@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Calendar, Mail, User } from 'lucide-react';
 import { AuthCardLayout } from '../../components/AuthCardLayout';
 import { Button } from '../../components/Button';
@@ -7,8 +7,13 @@ import { InputField } from '../../components/InputField';
 import { PasswordField } from '../../components/PasswordField';
 import type { RegisterFormState } from '../../interfaces/auth';
 import { notify } from '../../adapters/notify';
+import { authService } from '../../services/authService';
+import { ApiError } from '../../adapters/httpClient';
 
 export const Register = () => {
+  const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [formData, setFormData] = useState<RegisterFormState>({
     firstName: '',
     lastName: '',
@@ -24,31 +29,39 @@ export const Register = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (formData.password !== formData.confirmPassword) {
-      notify.error('As palavras-passe não coincidem.');
-      return;
-    }
-
     if (formData.password.length < 8) {
-      notify.error('A palavra-passe deve ter no mínimo 8 caracteres.');
+      notify.error('A senha deve ter pelo menos 8 caracteres.');
       return;
     }
 
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      notify.success('Conta criada com sucesso! (mock Fase 3)');
-      console.log('Payload pronto para POST /api/auth/register:', {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
+    if (formData.password !== formData.confirmPassword) {
+      notify.error('As senhas não coincidem.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      await authService.register({
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
         birthDate: formData.birthDate,
-        username: formData.username,
+        username: formData.username.trim(),
         password: formData.password,
       });
-    }, 800);
+      notify.success('Conta criada com sucesso! Faça login para continuar.');
+      navigate('/login');
+    } catch (error) {
+      if (error instanceof ApiError) {
+        notify.error(error.message);
+      } else {
+        notify.error('Não foi possível criar a conta.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
