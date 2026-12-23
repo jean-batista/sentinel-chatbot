@@ -4,9 +4,11 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import com.jeanbatista.sentinel.domain.enums.UserRole;
 import com.jeanbatista.sentinel.dto.response.UserAuthInfoResponseDto;
 import com.jeanbatista.sentinel.exceptions.InvalidTokenException;
+import com.jeanbatista.sentinel.services.SystemConfigService;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +24,8 @@ import java.util.*;
 @Service
 public class JwtTokenProvider {
 
+    private static final long ONE_HOUR_IN_MS = 3_600_000L;
+
     @Value("${security.jwt.token.secret-key}")
     private String key;
 
@@ -30,6 +34,9 @@ public class JwtTokenProvider {
 
     @Autowired
     private UserDetailsService userDetailsService;
+
+    @Autowired
+    private SystemConfigService systemConfigService;
 
     private Algorithm algorithm = null;
 
@@ -41,7 +48,7 @@ public class JwtTokenProvider {
 
     public UserAuthInfoResponseDto createToken(UUID id, String fullName, String username, Set<UserRole> roles) {
         Date now = new Date();
-        Date validity = new Date(now.getTime() + validityTimeInMilliseconds);
+        Date validity = new Date(now.getTime() + getValidityInMilliseconds());
         String issueUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
 
         String token = JWT.create()
@@ -72,8 +79,7 @@ public class JwtTokenProvider {
     }
 
     public Authentication getAuthentication(String token) {
-        Algorithm alg = Algorithm.HMAC256(key.getBytes());
-        JWTVerifier verifier = JWT.require(alg).build();
+        JWTVerifier verifier = JWT.require(algorithm).build();
         DecodedJWT decodedJWT = verifier.verify(token);
         UserDetails userDetails = this.userDetailsService.loadUserByUsername(decodedJWT.getSubject());
         return new UsernamePasswordAuthenticationToken(userDetails, "", userDetails.getAuthorities());
@@ -87,6 +93,24 @@ public class JwtTokenProvider {
         } catch(Exception e) {
             return false;
         }
+    }
+
+    private long getValidityInMilliseconds() {
+        int defaultHours = (int) (validityTimeInMilliseconds / ONE_HOUR_IN_MS);
+        if (defaultHours <= 0) {
+            defaultHours = 24;
+        }
+
+        int hours = systemConfigService.getInteger(
+                SystemConfigKey.JWT_EXPIRATION_HOURS,
+                defaultHours
+        );
+
+        if (hours <= 0) {
+            hours = defaultHours;
+        }
+
+        return hours * ONE_HOUR_IN_MS;
     }
 
 }
