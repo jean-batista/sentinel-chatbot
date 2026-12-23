@@ -27,3 +27,8 @@ export interface ChatResponse {
   createdAt: string;
   messages: ChatMessageResponse[];
 }
+
+export interface ChatSidebarSession {
+  id: string;
+  title: string;
+}

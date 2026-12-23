@@ -89,7 +89,27 @@ export const Chat = () => {
     setIsSidebarOpen(false);
   };
 
-  // 4. Desativa (soft-delete) um chat no backend
+  // 4. Renomeia o título de um chat no backend
+  const handleRenameChat = async (id: string, newTitle: string) => {
+    const trimmed = newTitle.trim();
+    if (!trimmed) return;
+
+    try {
+      await chatService.updateTitle(id, { title: trimmed });
+      setChats(prev =>
+        prev.map(c => (c.id === id ? { ...c, title: trimmed } : c)),
+      );
+      notify.success('Título atualizado.');
+    } catch (error) {
+      notify.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível renomear a conversa.',
+      );
+    }
+  };
+
+  // 5. Desativa (soft-delete) um chat no backend
   const handleDeleteChat = async (id: string) => {
     try {
       await chatService.deactivateChat(id);
@@ -110,7 +130,7 @@ export const Chat = () => {
     }
   };
 
-  // 5. Envia mensagem (cria o chat se for novo, ou continua o existente)
+  // 6. Envia mensagem (cria o chat se for novo, ou continua o existente)
   const handleSendMessage = async () => {
     const trimmed = inputValue.trim();
     if (!trimmed || isThinking) return;
@@ -170,6 +190,7 @@ export const Chat = () => {
         onNewChat={handleNewChat}
         onSelectChat={handleSelectChat}
         onDeleteChat={handleDeleteChat}
+        onRenameChat={handleRenameChat}
       />
 
       <main className='flex min-h-0 flex-1 flex-col bg-neutral-950'>

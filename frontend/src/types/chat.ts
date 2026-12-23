@@ -1,1 +1,1 @@
-export type MessageRole = "USER" | "ASSISTANT";
+export type MessageRole = 'USER' | 'ASSISTANT';
