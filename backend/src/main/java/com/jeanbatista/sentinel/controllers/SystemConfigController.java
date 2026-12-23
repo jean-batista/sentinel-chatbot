@@ -3,6 +3,7 @@ package com.jeanbatista.sentinel.controllers;
 import com.jeanbatista.sentinel.controllers.docs.SystemConfigControllerDocs;
 import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import com.jeanbatista.sentinel.domain.model.SystemConfig;
+import com.jeanbatista.sentinel.dto.request.UpdateConfigRequestDto;
 import com.jeanbatista.sentinel.services.SystemConfigService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,7 +36,7 @@ public class SystemConfigController implements SystemConfigControllerDocs {
     @Override
     public ResponseEntity<Void> updateConfigValue(
             @PathVariable SystemConfigKey key,
-            @RequestBody String newValue) {
+            @RequestBody UpdateConfigRequestDto newValue) {
         systemConfigService.updateValue(key, newValue);
         return ResponseEntity.noContent().build();
     }

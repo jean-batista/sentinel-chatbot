@@ -3,6 +3,7 @@ package com.jeanbatista.sentinel.services;
 import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import com.jeanbatista.sentinel.domain.model.SystemConfig;
 import com.jeanbatista.sentinel.domain.repositories.SystemConfigRepository;
+import com.jeanbatista.sentinel.dto.request.UpdateConfigRequestDto;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -40,12 +41,12 @@ public class SystemConfigService {
     }
 
     @Transactional
-    public void updateValue(SystemConfigKey key, String newValue) {
+    public void updateValue(SystemConfigKey key, UpdateConfigRequestDto updateConfigRequestDto) {
 
         SystemConfig config = repository.findByConfigKey(key)
                 .orElseThrow(() -> new ResourceNotFoundException("Configuration not found for the key: " + key));
 
-        config.setConfigValue(newValue);
+        config.setConfigValue(updateConfigRequestDto.value());
         repository.save(config);
     }
 

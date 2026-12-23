@@ -62,6 +62,6 @@ export const adminService = {
   getConfigValue: (key: SystemConfigKey) =>
     httpClient.get<string>(`/api/v1/configs/${key}`),
 
-  updateConfigValue: (key: SystemConfigKey, value: string) =>
-    httpClient.put<void>(`/api/v1/configs/${key}`, value),
+  updateConfigValue: (key: string, value: string) =>
+    httpClient.put<void>(`/api/v1/configs/${key}`, { value }),
 };

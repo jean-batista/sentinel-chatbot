@@ -2,6 +2,7 @@ package com.jeanbatista.sentinel.controllers.docs;
 
 import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import com.jeanbatista.sentinel.domain.model.SystemConfig;
+import com.jeanbatista.sentinel.dto.request.UpdateConfigRequestDto;
 import com.jeanbatista.sentinel.exceptions.response.ExceptionResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -46,6 +47,6 @@ public interface SystemConfigControllerDocs {
     })
     ResponseEntity<Void> updateConfigValue(
             @Parameter(description = "Chave da configuração a ser atualizada") SystemConfigKey key,
-            @Parameter(description = "Novo valor para a configuração") String newValue);
+            @Parameter(description = "Novo valor para a configuração") UpdateConfigRequestDto newValue);
 
 }
