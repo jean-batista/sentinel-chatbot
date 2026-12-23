@@ -1,4 +1,4 @@
-import type { UserRole } from "../types/user";
+import type { UserRole } from '../types/user';
 
 export interface AdminUser {
   id: string;
@@ -9,3 +9,17 @@ export interface AdminUser {
   roles: UserRole[];
 }
 
+export interface UserProfileUpdateRequest {
+  firstName: string;
+  lastName: string;
+  birthDate: string;
+}
+
+export interface UserEmailUpdateRequest {
+  username: string;
+}
+
+export interface UserPasswordUpdateRequest {
+  oldPassword: string;
+  newPassword: string;
+}

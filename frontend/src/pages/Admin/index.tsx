@@ -1,77 +1,107 @@
 import { Menu } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { INITIAL_USERS } from '../../mock/admin';
 import { AdminSidebar } from '../../components/AdminSidebar';
 import { AdminUsersTab } from '../../components/AdminUsersTab';
 import { AdminMetricsTab } from '../../components/AdminMetricsTab';
 import { AdminSettingsTab } from '../../components/AdminSettingsTab';
+import { useAuth } from '../../contexts/AuthContext';
+import { adminService } from '../../services/adminService';
+import { ApiError } from '../../adapters/httpClient';
+import { notify } from '../../adapters/notify';
 import type { AdminTab } from '../../types/admin';
 import type { AdminUser } from '../../interfaces/user';
-import type { UserRole } from '../../types/user';
-import { notify } from '../../adapters/notify';
+import type { UserInfoResponse } from '../../interfaces/auth';
+
+const mapToAdminUser = (user: UserInfoResponse): AdminUser => {
+  const [firstName = '', ...rest] = user.fullName.trim().split(' ');
+  return {
+    id: user.id,
+    firstName,
+    lastName: rest.join(' '),
+    username: user.username,
+    active: user.active,
+    roles: user.roles,
+  };
+};
 
 export const Admin = () => {
+  const { isSuperAdmin } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTab>('users');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [users, setUsers] = useState<AdminUser[]>(INITIAL_USERS);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
 
-  const handleToggleActive = (id: string) => {
-    setUsers(prev =>
-      prev.map(u => (u.id === id ? { ...u, active: !u.active } : u)),
-    );
-    notify.success('Status do usuário atualizado (mock).');
-  };
-
-  const handlePromote = (id: string) => {
-    setUsers(prev =>
-      prev.map(u => {
-        if (u.id !== id) return u;
-        if (u.roles.includes('ROLE_SUPER_ADMIN')) {
-          notify.info('Este usuário já possui o nível máximo.');
-          return u;
-        }
-        const next: UserRole[] = u.roles.includes('ROLE_ADMIN')
-          ? [...u.roles, 'ROLE_SUPER_ADMIN']
-          : [...u.roles, 'ROLE_ADMIN'];
-        notify.success('Usuário promovido com sucesso (mock).');
-        return { ...u, roles: next };
-      }),
-    );
-  };
-
-  const handleDemote = (id: string) => {
-    setUsers(prev => {
-      const target = prev.find(u => u.id === id);
-      if (!target) return prev;
-      if (!target.roles.includes('ROLE_ADMIN')) {
-        notify.info('Este usuário já está no nível mais baixo.');
-        return prev;
-      }
-      if (target.roles.includes('ROLE_SUPER_ADMIN')) {
-        const superCount = prev.filter(
-          u => u.active && u.roles.includes('ROLE_SUPER_ADMIN'),
-        ).length;
-        if (superCount <= 1) {
-          notify.warning(
-            'O sistema deve manter pelo menos um Super Admin ativo.',
-          );
-          return prev;
-        }
-        notify.success('Usuário rebaixado para ADMINISTRATOR (mock).');
-        return prev.map(u =>
-          u.id === id
-            ? { ...u, roles: u.roles.filter(r => r !== 'ROLE_SUPER_ADMIN') }
-            : u,
-        );
-      }
-      notify.success('Usuário rebaixado para COMMON_USER (mock).');
-      return prev.map(u =>
-        u.id === id
-          ? { ...u, roles: u.roles.filter(r => r !== 'ROLE_ADMIN') }
-          : u,
+  const loadUsers = useCallback(async () => {
+    try {
+      setIsLoadingUsers(true);
+      const page = await adminService.findAllUsers({ page: 0, size: 50 });
+      setUsers(page.content.map(mapToAdminUser));
+    } catch (error) {
+      notify.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível carregar a lista de usuários.',
       );
-    });
+    } finally {
+      setIsLoadingUsers(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'users') {
+      loadUsers();
+    }
+  }, [activeTab, loadUsers]);
+
+  const handleToggleActive = async (id: string) => {
+    const target = users.find(u => u.id === id);
+    if (!target) return;
+
+    try {
+      if (target.active) {
+        await adminService.deactivateUser(id);
+        notify.success('Usuário desativado com sucesso.');
+      } else {
+        await adminService.reactivateUser(id);
+        notify.success('Usuário reativado com sucesso.');
+      }
+      await loadUsers();
+    } catch (error) {
+      notify.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível atualizar o status do usuário.',
+      );
+    }
+  };
+
+  const handlePromote = async (id: string) => {
+    try {
+      await adminService.promoteUser(id);
+      notify.success('Usuário promovido com sucesso.');
+      await loadUsers();
+    } catch (error) {
+      notify.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível promover o usuário.',
+      );
+    }
+  };
+
+  const handleDemote = async (id: string) => {
+    try {
+      await adminService.demoteUser(id);
+      notify.success('Usuário rebaixado com sucesso.');
+      await loadUsers();
+    } catch (error) {
+      notify.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível rebaixar o usuário.',
+      );
+    }
   };
 
   return (
@@ -117,6 +147,8 @@ export const Admin = () => {
         {activeTab === 'users' && (
           <AdminUsersTab
             users={users}
+            isLoading={isLoadingUsers}
+            canManageUsers={isSuperAdmin}
             onPromote={handlePromote}
             onDemote={handleDemote}
             onToggleActive={handleToggleActive}

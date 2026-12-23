@@ -1,46 +1,113 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, Lock, Mail, Trash2, User } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { InputField } from '../../components/InputField';
 import { PasswordField } from '../../components/PasswordField';
-import type { PasswordUpdateState, UserProfile } from '../../interfaces/auth';
+import { useAuth } from '../../contexts/AuthContext';
+import { userService } from '../../services/userService';
+import { ApiError } from '../../adapters/httpClient';
 import { notify } from '../../adapters/notify';
+import type { PasswordUpdateState, UserProfile } from '../../interfaces/auth';
 
 export const Settings = () => {
+  const { updateSession } = useAuth();
+
   const [profile, setProfile] = useState<UserProfile>({
-    firstName: 'Jean',
-    lastName: 'Batista',
-    birthDate: '2000-01-01',
+    firstName: '',
+    lastName: '',
+    birthDate: '',
   });
-
-  const [username, setUsername] = useState('jean@exemplo.com');
-
+  const [username, setUsername] = useState('');
   const [passwords, setPasswords] = useState<PasswordUpdateState>({
     oldPassword: '',
     newPassword: '',
     confirmNewPassword: '',
   });
 
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isSavingEmail, setIsSavingEmail] = useState(false);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
   const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
 
-  const handleProfileSubmit = (e: React.FormEvent) => {
+  // Carrega os dados reais do usuário autenticado
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        setIsLoadingProfile(true);
+        const data = await userService.getMe();
+        const [firstName = '', ...rest] = data.fullName.trim().split(' ');
+        const lastName = rest.join(' ');
+
+        setProfile({
+          firstName,
+          lastName,
+          birthDate: data.birthDate ?? '',
+        });
+        setUsername(data.username);
+      } catch (error) {
+        notify.error(
+          error instanceof ApiError
+            ? error.message
+            : 'Não foi possível carregar os dados do perfil.',
+        );
+      } finally {
+        setIsLoadingProfile(false);
+      }
+    };
+
+    loadProfile();
+  }, []);
+
+  const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    notify.success('Perfil atualizado com sucesso (mock).');
+    try {
+      setIsSavingProfile(true);
+      await userService.updateProfile({
+        firstName: profile.firstName.trim(),
+        lastName: profile.lastName.trim(),
+        birthDate: profile.birthDate,
+      });
+      notify.success('Perfil atualizado com sucesso!');
+    } catch (error) {
+      notify.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível atualizar o perfil.',
+      );
+    } finally {
+      setIsSavingProfile(false);
+    }
   };
 
-  const handleUsernameSubmit = (e: React.FormEvent) => {
+  const handleUsernameSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!username.trim()) {
+    const trimmed = username.trim();
+    if (!trimmed) {
       notify.error('Informe um e-mail válido.');
       return;
     }
-    notify.success(
-      'E-mail de acesso atualizado. Um novo token JWT será emitido na Fase 3.',
-    );
+
+    try {
+      setIsSavingEmail(true);
+      const updatedAuth = await userService.updateEmail({
+        username: trimmed,
+      });
+      updateSession(updatedAuth);
+      notify.success('E-mail de acesso atualizado com sucesso!');
+    } catch (error) {
+      notify.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível atualizar o e-mail.',
+      );
+    } finally {
+      setIsSavingEmail(false);
+    }
   };
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (passwords.newPassword.length < 8) {
       notify.error('A nova senha deve ter no mínimo 8 caracteres.');
@@ -54,14 +121,34 @@ export const Settings = () => {
       notify.error('A nova senha não pode ser igual à senha atual.');
       return;
     }
-    setPasswords({ oldPassword: '', newPassword: '', confirmNewPassword: '' });
-    notify.success('Senha atualizada com sucesso (mock).');
+
+    try {
+      setIsSavingPassword(true);
+      await userService.updatePassword({
+        oldPassword: passwords.oldPassword,
+        newPassword: passwords.newPassword,
+      });
+      setPasswords({
+        oldPassword: '',
+        newPassword: '',
+        confirmNewPassword: '',
+      });
+      notify.success('Senha atualizada com sucesso!');
+    } catch (error) {
+      notify.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Não foi possível atualizar a senha.',
+      );
+    } finally {
+      setIsSavingPassword(false);
+    }
   };
 
   const handleDeactivateAccount = () => {
     setShowDeactivateConfirm(false);
     notify.warning(
-      'Conta marcada para desativação (active: false). Na Fase 3 redirecionará para /login.',
+      'A desativação da própria conta ainda não está disponível na API. Solicite a um administrador.',
     );
   };
 
@@ -107,57 +194,63 @@ export const Settings = () => {
               Informações do Usuário
             </h2>
 
-            <form onSubmit={handleProfileSubmit} className='space-y-6'>
-              <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
-                <InputField
-                  id='firstName'
-                  type='text'
-                  label='Primeiro Nome'
-                  required
-                  value={profile.firstName}
-                  onChange={e =>
-                    setProfile(prev => ({
-                      ...prev,
-                      firstName: e.target.value,
-                    }))
-                  }
-                />
-
-                <InputField
-                  id='lastName'
-                  type='text'
-                  label='Sobrenome'
-                  required
-                  value={profile.lastName}
-                  onChange={e =>
-                    setProfile(prev => ({
-                      ...prev,
-                      lastName: e.target.value,
-                    }))
-                  }
-                />
-
-                <div className='max-w-sm md:col-span-2'>
+            {isLoadingProfile ? (
+              <p className='text-sm text-neutral-500'>Carregando perfil...</p>
+            ) : (
+              <form onSubmit={handleProfileSubmit} className='space-y-6'>
+                <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
                   <InputField
-                    id='birthDate'
-                    type='date'
-                    label='Data de Nascimento'
-                    icon={Calendar}
+                    id='firstName'
+                    type='text'
+                    label='Primeiro Nome'
                     required
-                    value={profile.birthDate}
+                    value={profile.firstName}
                     onChange={e =>
                       setProfile(prev => ({
                         ...prev,
-                        birthDate: e.target.value,
+                        firstName: e.target.value,
                       }))
                     }
-                    className='[color-scheme:dark]'
                   />
-                </div>
-              </div>
 
-              <Button type='submit'>Atualizar Perfil</Button>
-            </form>
+                  <InputField
+                    id='lastName'
+                    type='text'
+                    label='Sobrenome'
+                    required
+                    value={profile.lastName}
+                    onChange={e =>
+                      setProfile(prev => ({
+                        ...prev,
+                        lastName: e.target.value,
+                      }))
+                    }
+                  />
+
+                  <div className='max-w-sm md:col-span-2'>
+                    <InputField
+                      id='birthDate'
+                      type='date'
+                      label='Data de Nascimento'
+                      icon={Calendar}
+                      required
+                      value={profile.birthDate}
+                      onChange={e =>
+                        setProfile(prev => ({
+                          ...prev,
+                          birthDate: e.target.value,
+                        }))
+                      }
+                      className='[color-scheme:dark]'
+                    />
+                  </div>
+                </div>
+
+                <Button type='submit' disabled={isSavingProfile}>
+                  {isSavingProfile ? 'Salvando...' : 'Atualizar Perfil'}
+                </Button>
+              </form>
+            )}
           </section>
 
           {/* 2. E-mail de Acesso */}
@@ -182,13 +275,18 @@ export const Settings = () => {
                   label='E-mail (Username)'
                   icon={Mail}
                   required
+                  disabled={isLoadingProfile}
                   value={username}
                   onChange={e => setUsername(e.target.value)}
                 />
               </div>
 
-              <Button type='submit' variant='outline'>
-                Alterar E-mail
+              <Button
+                type='submit'
+                variant='outline'
+                disabled={isLoadingProfile || isSavingEmail}
+              >
+                {isSavingEmail ? 'Alterando...' : 'Alterar E-mail'}
               </Button>
             </form>
           </section>
@@ -249,8 +347,12 @@ export const Settings = () => {
                 placeholder='Repita a nova senha'
               />
 
-              <Button type='submit' variant='outline'>
-                Atualizar Senha
+              <Button
+                type='submit'
+                variant='outline'
+                disabled={isSavingPassword}
+              >
+                {isSavingPassword ? 'Atualizando...' : 'Atualizar Senha'}
               </Button>
             </form>
           </section>
