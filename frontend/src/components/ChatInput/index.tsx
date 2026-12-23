@@ -1,4 +1,5 @@
-import { Send } from "lucide-react";
+import { Send } from 'lucide-react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 
 interface ChatInputProps {
   value: string;
@@ -7,38 +8,63 @@ interface ChatInputProps {
   onSend: () => void;
 }
 
-export const ChatInput = ({ value, isThinking, onChange, onSend }: ChatInputProps) => {
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+const MAX_HEIGHT = 180; // px (~7-8 linhas)
+
+export const ChatInput = ({
+  value,
+  isThinking,
+  onChange,
+  onSend,
+}: ChatInputProps) => {
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+
+    el.style.height = 'auto';
+    const nextHeight = Math.min(el.scrollHeight, MAX_HEIGHT);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > MAX_HEIGHT ? 'auto' : 'hidden';
+  }, [value]);
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      onSend();
+      if (!isThinking && value.trim()) {
+        onSend();
+      }
     }
   };
 
   return (
-    <section className="absolute bottom-0 w-full bg-gradient-to-t from-neutral-950 via-neutral-950 to-transparent px-4 pb-6 pt-8 md:px-8">
-      <div className="relative mx-auto max-w-3xl">
+    <div className='shrink-0 border-t border-neutral-900 bg-neutral-950 px-4 pb-5 pt-4 md:px-8'>
+      <div className='mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-neutral-800 bg-neutral-900 p-2 shadow-lg focus-within:border-cyan-500/60'>
         <textarea
+          ref={textareaRef}
           rows={1}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={e => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Envie um comando para o Sentinel..."
-          className="w-full resize-none rounded-2xl border border-neutral-800 bg-neutral-900 px-5 py-4 pr-14 text-sm text-white shadow-2xl placeholder:text-neutral-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+          disabled={isThinking}
+          placeholder='Envie um comando para o Sentinel...'
+          className='max-h-[180px] min-h-[24px] flex-1 resize-none bg-transparent px-3 py-2 text-sm leading-relaxed text-neutral-100 placeholder-neutral-500 outline-none disabled:opacity-60'
         />
+
         <button
-          type="button"
+          type='button'
           onClick={onSend}
-          disabled={!value.trim() || isThinking}
-          className="absolute bottom-3 right-3 cursor-pointer rounded-xl bg-cyan-600 p-2 text-white shadow-lg transition-all hover:bg-cyan-500 active:scale-95 disabled:cursor-not-allowed disabled:bg-neutral-800 disabled:text-neutral-500"
-          aria-label="Enviar mensagem"
+          disabled={isThinking || !value.trim()}
+          className='flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-600 text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:bg-neutral-800 disabled:text-neutral-500 cursor-pointer'
+          aria-label='Enviar mensagem'
         >
-          <Send className="h-4 w-4" />
+          <Send className='h-4 w-4' />
         </button>
       </div>
-      <p className="mt-3 text-center text-[10px] uppercase tracking-[0.2em] text-neutral-600">
+
+      <p className='mt-2 text-center text-[11px] uppercase tracking-wider text-neutral-600'>
         Criptografia ponta-a-ponta ativa por padrão
       </p>
-    </section>
+    </div>
   );
 };

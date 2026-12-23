@@ -1,14 +1,29 @@
-import type { MessageRole } from "../types/chat";
+import type { MessageRole } from '../types/chat';
 
-export interface Message {
-  id: string;
-  role: MessageRole;
-  content: string;
-  timestamp: string;
+export interface ChatMessageRequest {
+  prompt: string;
 }
 
-export interface ChatSession {
+export interface UpdateChatTitleRequest {
+  title: string;
+}
+
+export interface ChatMessageResponse {
+  id: string;
+  content: string;
+  role: MessageRole;
+  createdAt: string;
+}
+
+export interface ChatSummaryResponse {
   id: string;
   title: string;
-  messages: Message[];
+  createdAt: string;
+}
+
+export interface ChatResponse {
+  id: string;
+  title: string;
+  createdAt: string;
+  messages: ChatMessageResponse[];
 }
