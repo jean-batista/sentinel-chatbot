@@ -1,4 +1,4 @@
-import { Bot } from 'lucide-react';
+import { Bot, Megaphone } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ChatSidebar } from '../../components/ChatSidebar';
 import { ChatHeader } from '../../components/ChatHeader';
@@ -34,10 +34,42 @@ export const Chat = () => {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const activeChat = chats.find(c => c.id === activeChatId) ?? null;
 
+  const [activeModel, setActiveModel] = useState<string>('');
+  const [broadcastMessage, setBroadcastMessage] = useState<string>('');
+
   // Scroll automático ao receber/enviar mensagens
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isThinking]);
+
+  // Busca o modelo ativo e as mensagens de broadcast
+  useEffect(() => {
+    const loadPublicConfigs = async () => {
+      try {
+        const data = await chatService.getPublicConfigs();
+        setActiveModel(data.activeModel);
+        setBroadcastMessage(data.broadcastMessage?.trim() ?? '');
+      } catch {
+        setActiveModel('Modelo Local');
+      }
+    };
+
+    loadPublicConfigs();
+
+    const intervalId = window.setInterval(loadPublicConfigs, 30_000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        loadPublicConfigs();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   // 1. Carrega os chats ativos do usuário ao abrir a página
   useEffect(() => {
@@ -196,11 +228,19 @@ export const Chat = () => {
       <main className='flex min-h-0 flex-1 flex-col bg-neutral-950'>
         <ChatHeader
           title={activeChat?.title ?? 'Nova Conversa'}
+          activeModel={activeModel}
           onOpenSidebar={() => setIsSidebarOpen(true)}
           onDeleteActiveChat={() =>
             activeChat && handleDeleteChat(activeChat.id)
           }
         />
+
+        {broadcastMessage && (
+          <div className='flex items-center gap-2.5 border-b border-cyan-500/20 bg-cyan-500/10 px-6 py-2.5 text-sm text-cyan-200'>
+            <Megaphone className='h-4 w-4 shrink-0 text-cyan-400' />
+            <span>{broadcastMessage}</span>
+          </div>
+        )}
         <section className='min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-8 pb-6 md:px-8'>
           <div className='mx-auto max-w-3xl space-y-6'>
             {isLoadingChats || isLoadingHistory ? (

@@ -4,6 +4,7 @@ import com.jeanbatista.sentinel.controllers.docs.SystemConfigControllerDocs;
 import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import com.jeanbatista.sentinel.domain.model.SystemConfig;
 import com.jeanbatista.sentinel.dto.request.UpdateConfigRequestDto;
+import com.jeanbatista.sentinel.dto.response.PublicConfigResponseDto;
 import com.jeanbatista.sentinel.services.SystemConfigService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,19 @@ public class SystemConfigController implements SystemConfigControllerDocs {
             @RequestBody UpdateConfigRequestDto newValue) {
         systemConfigService.updateValue(key, newValue);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/public")
+    public ResponseEntity<PublicConfigResponseDto> getPublicConfigs() {
+        String activeModel = systemConfigService.getConfigValue(
+                SystemConfigKey.ACTIVE_MODEL,
+                "llama3.2:3b"
+        );
+        String broadcastMessage = systemConfigService.getConfigValue(
+                SystemConfigKey.SYSTEM_BROADCAST_MSG,
+                ""
+        );
+        return ResponseEntity.ok(new PublicConfigResponseDto(activeModel, broadcastMessage));
     }
 
 }

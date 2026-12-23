@@ -76,6 +76,7 @@ public class SecurityConfig {
                                 .requestMatchers("/api/v1/admin/**").hasRole("SUPER_ADMIN")
                                 .requestMatchers("/actuator/**").hasRole("ADMIN")
                                 .requestMatchers("/api/v1/hardware/**").hasRole("ADMIN")
+                                .requestMatchers(HttpMethod.GET, "/api/v1/configs/public").authenticated()
                                 .requestMatchers("/api/v1/configs/**").hasRole("ADMIN")
                                 .requestMatchers("/api/v1/users/**").hasRole("USER")
                                 .anyRequest().authenticated()

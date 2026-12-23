@@ -3,6 +3,7 @@ import type {
   ChatMessageRequest,
   ChatResponse,
   ChatSummaryResponse,
+  PublicConfigResponse,
   UpdateChatTitleRequest,
 } from '../interfaces/chat';
 
@@ -24,4 +25,7 @@ export const chatService = {
 
   deactivateChat: (chatId: string) =>
     httpClient.delete<void>(`/api/v1/chats/${chatId}/deactivate`),
+
+  getPublicConfigs: () =>
+    httpClient.get<PublicConfigResponse>('/api/v1/configs/public'),
 };

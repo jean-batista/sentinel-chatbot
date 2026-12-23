@@ -32,3 +32,8 @@ export interface ChatSidebarSession {
   id: string;
   title: string;
 }
+
+export interface PublicConfigResponse {
+  activeModel: string;
+  broadcastMessage: string;
+}
