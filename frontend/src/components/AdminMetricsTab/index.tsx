@@ -3,6 +3,8 @@ import { RefreshCw } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import { ApiError } from '../../adapters/httpClient';
 import { notify } from '../../adapters/notify';
+import { MetricKpiCard } from '../MetricKpiCard';
+import { MetricProgressBar } from '../MetricProgressBar';
 import type { HardwareMetricsResponse } from '../../interfaces/admin';
 
 const formatBytesToGB = (bytes: number) =>
@@ -57,6 +59,17 @@ export const AdminMetricsTab = () => {
     metrics && metrics.totalMemoryBytes > 0
       ? Math.round((metrics.usedMemoryBytes / metrics.totalMemoryBytes) * 100)
       : 0;
+  const freeMemPercent =
+    metrics && metrics.totalMemoryBytes > 0
+      ? Math.round((metrics.freeMemoryBytes / metrics.totalMemoryBytes) * 100)
+      : 0;
+
+  const gpu = metrics?.gpu ?? null;
+  const gpuPercent = gpu ? Math.round(gpu.usagePercentage) : 0;
+  const vramPercent =
+    gpu && gpu.totalMemoryBytes > 0
+      ? Math.round((gpu.usedMemoryBytes / gpu.totalMemoryBytes) * 100)
+      : 0;
 
   return (
     <>
@@ -86,63 +99,77 @@ export const AdminMetricsTab = () => {
         </p>
       ) : (
         <>
-          <section className='mb-10 grid grid-cols-1 gap-6 px-8 md:grid-cols-2 lg:grid-cols-4'>
-            {[
-              {
-                label: 'Uso de CPU',
-                value: `${cpuPercent}%`,
-                valueColor: cpuPercent > 85 ? 'text-red-500' : 'text-cyan-500',
-                sub: `${metrics?.logicalProcessorCount ?? 0} núcleos lógicos`,
-                subColor: 'text-neutral-500 font-mono',
-              },
-              {
-                label: 'Memória RAM',
-                value: `${memPercent}%`,
-                valueColor: memPercent > 85 ? 'text-amber-500' : 'text-white',
-                sub: metrics
+          {/* KPIs Principais (CPU / Host) */}
+          <section className='mb-6 grid grid-cols-1 gap-6 px-8 md:grid-cols-2 lg:grid-cols-4'>
+            <MetricKpiCard
+              label='Uso de CPU'
+              value={`${cpuPercent}%`}
+              valueColor={cpuPercent > 85 ? 'text-red-500' : 'text-cyan-500'}
+              sub={`${metrics?.logicalProcessorCount ?? 0} núcleos lógicos`}
+              subColor='text-neutral-500 font-mono'
+            />
+            <MetricKpiCard
+              label='Memória RAM'
+              value={`${memPercent}%`}
+              valueColor={memPercent > 85 ? 'text-amber-500' : 'text-white'}
+              sub={
+                metrics
                   ? `${formatBytesToGB(metrics.usedMemoryBytes)} / ${formatBytesToGB(metrics.totalMemoryBytes)}`
-                  : '—',
-                subColor: 'text-cyan-500',
-              },
-              {
-                label: 'Temperatura',
-                value: metrics
-                  ? `${metrics.systemTemperature.toFixed(1)}°C`
-                  : '—',
-                valueColor:
-                  (metrics?.systemTemperature ?? 0) > 80
-                    ? 'text-red-500'
-                    : 'text-green-500',
-                sub: `Provedor: ${provider}`,
-                subColor: 'text-neutral-500 font-mono',
-              },
-              {
-                label: 'Uptime do Sistema',
-                value: metrics
-                  ? formatUptime(metrics.systemUptimeSeconds)
-                  : '—',
-                sub: metrics?.osName ?? '—',
-                subColor: 'text-green-500',
-              },
-            ].map(kpi => (
-              <div
-                key={kpi.label}
-                className='rounded-3xl border border-white/5 bg-neutral-900/70 p-6 backdrop-blur-md'
-              >
-                <p className='mb-1 text-[10px] font-bold uppercase tracking-widest text-neutral-500'>
-                  {kpi.label}
-                </p>
-                <h3
-                  className={`text-3xl font-bold ${kpi.valueColor ?? 'text-white'}`}
-                >
-                  {kpi.value}
-                </h3>
-                <p className={`mt-2 text-xs font-bold ${kpi.subColor}`}>
-                  {kpi.sub}
-                </p>
-              </div>
-            ))}
+                  : '—'
+              }
+              subColor='text-cyan-500'
+            />
+            <MetricKpiCard
+              label='Temperatura CPU'
+              value={
+                metrics ? `${metrics.systemTemperature.toFixed(1)}°C` : '—'
+              }
+              valueColor={
+                (metrics?.systemTemperature ?? 0) > 80
+                  ? 'text-red-500'
+                  : 'text-green-500'
+              }
+              sub={`Provedor: ${provider}`}
+              subColor='text-neutral-500 font-mono'
+            />
+            <MetricKpiCard
+              label='Uptime do Sistema'
+              value={metrics ? formatUptime(metrics.systemUptimeSeconds) : '—'}
+              sub={metrics?.osName ?? '—'}
+              subColor='text-green-500'
+            />
           </section>
+
+          {/* KPIs da GPU (exibidos apenas quando o provider retorna GPU) */}
+          {gpu && (
+            <section className='mb-10 grid grid-cols-1 gap-6 px-8 md:grid-cols-3'>
+              <MetricKpiCard
+                label='Uso de GPU'
+                value={`${gpuPercent}%`}
+                valueColor={gpuPercent > 85 ? 'text-red-500' : 'text-cyan-500'}
+                sub={gpu.name}
+                subColor='text-neutral-500 font-mono'
+              />
+              <MetricKpiCard
+                label='VRAM'
+                value={`${vramPercent}%`}
+                valueColor={vramPercent > 85 ? 'text-amber-500' : 'text-white'}
+                sub={`${formatBytesToGB(gpu.usedMemoryBytes)} / ${formatBytesToGB(gpu.totalMemoryBytes)}`}
+                subColor='text-cyan-500'
+              />
+              <MetricKpiCard
+                label='Temperatura GPU'
+                value={`${gpu.temperatureCelsius.toFixed(1)}°C`}
+                valueColor={
+                  gpu.temperatureCelsius > 80
+                    ? 'text-red-500'
+                    : 'text-green-500'
+                }
+                sub='NVIDIA Telemetria (nvidia-smi)'
+                subColor='text-neutral-500 font-mono'
+              />
+            </section>
+          )}
 
           <section className='grid grid-cols-1 gap-8 px-8 pb-12 lg:grid-cols-2'>
             <div className='rounded-3xl border border-white/5 bg-neutral-900/70 p-8 backdrop-blur-md'>
@@ -150,57 +177,60 @@ export const AdminMetricsTab = () => {
                 Saúde do Host
               </h4>
               <div className='space-y-6'>
-                {[
-                  {
-                    label: 'Carga de CPU',
-                    value: `${cpuPercent}%`,
-                    percent: Math.min(100, cpuPercent),
-                    color: cpuPercent > 85 ? 'bg-red-500' : 'bg-cyan-500',
-                    text: cpuPercent > 85 ? 'text-red-500' : 'text-cyan-500',
-                  },
-                  {
-                    label: 'Uso de Memória',
-                    value: metrics
+                <MetricProgressBar
+                  label='Carga de CPU'
+                  value={`${cpuPercent}%`}
+                  percent={cpuPercent}
+                  barColor={cpuPercent > 85 ? 'bg-red-500' : 'bg-cyan-500'}
+                  textColor={cpuPercent > 85 ? 'text-red-500' : 'text-cyan-500'}
+                />
+                <MetricProgressBar
+                  label='Uso de Memória'
+                  value={
+                    metrics
                       ? `${formatBytesToGB(metrics.usedMemoryBytes)} / ${formatBytesToGB(metrics.totalMemoryBytes)}`
-                      : '—',
-                    percent: Math.min(100, memPercent),
-                    color: memPercent > 85 ? 'bg-amber-500' : 'bg-cyan-500',
-                    text: memPercent > 85 ? 'text-amber-500' : 'text-cyan-500',
-                  },
-                  {
-                    label: 'Memória Livre',
-                    value: metrics
-                      ? formatBytesToGB(metrics.freeMemoryBytes)
-                      : '—',
-                    percent:
-                      metrics && metrics.totalMemoryBytes > 0
-                        ? Math.round(
-                            (metrics.freeMemoryBytes /
-                              metrics.totalMemoryBytes) *
-                              100,
-                          )
-                        : 0,
-                    color: 'bg-green-500',
-                    text: 'text-green-500',
-                  },
-                ].map(bar => (
-                  <div key={bar.label}>
-                    <div className='mb-2 flex justify-between text-xs'>
-                      <span className='font-bold text-neutral-400'>
-                        {bar.label}
-                      </span>
-                      <span className={`font-bold ${bar.text}`}>
-                        {bar.value}
-                      </span>
-                    </div>
-                    <div className='h-2 w-full overflow-hidden rounded-full bg-neutral-900'>
-                      <div
-                        className={`h-full transition-all duration-500 ${bar.color}`}
-                        style={{ width: `${bar.percent}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                      : '—'
+                  }
+                  percent={memPercent}
+                  barColor={memPercent > 85 ? 'bg-amber-500' : 'bg-cyan-500'}
+                  textColor={
+                    memPercent > 85 ? 'text-amber-500' : 'text-cyan-500'
+                  }
+                />
+                <MetricProgressBar
+                  label='Memória Livre'
+                  value={
+                    metrics ? formatBytesToGB(metrics.freeMemoryBytes) : '—'
+                  }
+                  percent={freeMemPercent}
+                  barColor='bg-green-500'
+                  textColor='text-green-500'
+                />
+
+                {gpu && (
+                  <>
+                    <MetricProgressBar
+                      label='Carga de GPU'
+                      value={`${gpuPercent}%`}
+                      percent={gpuPercent}
+                      barColor={gpuPercent > 85 ? 'bg-red-500' : 'bg-cyan-500'}
+                      textColor={
+                        gpuPercent > 85 ? 'text-red-500' : 'text-cyan-500'
+                      }
+                    />
+                    <MetricProgressBar
+                      label='Uso de VRAM'
+                      value={`${formatBytesToGB(gpu.usedMemoryBytes)} / ${formatBytesToGB(gpu.totalMemoryBytes)}`}
+                      percent={vramPercent}
+                      barColor={
+                        vramPercent > 85 ? 'bg-amber-500' : 'bg-cyan-500'
+                      }
+                      textColor={
+                        vramPercent > 85 ? 'text-amber-500' : 'text-cyan-500'
+                      }
+                    />
+                  </>
+                )}
               </div>
             </div>
 
@@ -217,6 +247,12 @@ export const AdminMetricsTab = () => {
                   <span className='text-neutral-500'>Provedor Ativo:</span>{' '}
                   <span className='text-cyan-400'>{provider}</span>
                 </p>
+                {gpu && (
+                  <p>
+                    <span className='text-neutral-500'>GPU Detectada:</span>{' '}
+                    <span className='text-cyan-400'>{gpu.name}</span>
+                  </p>
+                )}
                 <p>
                   <span className='text-neutral-500'>Última Atualização:</span>{' '}
                   {metrics

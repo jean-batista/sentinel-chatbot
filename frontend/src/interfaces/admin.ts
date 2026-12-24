@@ -30,6 +30,15 @@ export interface HardwareMetricsResponse {
   osName: string;
   systemUptimeSeconds: number;
   timestamp: string;
+  gpu: GpuMetrics | null;
+}
+
+export interface GpuMetrics {
+  name: string;
+  usagePercentage: number;
+  temperatureCelsius: number;
+  totalMemoryBytes: number;
+  usedMemoryBytes: number;
 }
 
 export interface SystemConfigResponse {

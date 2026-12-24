@@ -11,5 +11,6 @@ public record HardwareMetricsResponseDto(
         long freeMemoryBytes,
         String osName,
         long systemUptimeSeconds,
-        LocalDateTime timestamp
+        LocalDateTime timestamp,
+        GpuMetricsResponseDto gpu
 ) {}

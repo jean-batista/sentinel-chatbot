@@ -2,6 +2,8 @@ package com.jeanbatista.sentinel.providers.hardware;
 
 import com.jeanbatista.sentinel.dto.response.HardwareMetricsResponseDto;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
@@ -14,6 +16,7 @@ import java.time.LocalDateTime;
 
 @Slf4j
 @Component
+@Order(Ordered.LOWEST_PRECEDENCE)
 public class GenericCpuProvider implements HardwareProvider {
 
     private final SystemInfo systemInfo;
@@ -59,7 +62,8 @@ public class GenericCpuProvider implements HardwareProvider {
                 freeRam,
                 osName,
                 uptime,
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                null
         );
     }
 
