@@ -4,14 +4,8 @@ import { ChatSidebar } from '../../components/ChatSidebar';
 import { ChatHeader } from '../../components/ChatHeader';
 import { ChatMessageBubble } from '../../components/ChatMessageBubble';
 import { ChatInput } from '../../components/ChatInput';
-import { useAuth } from '../../contexts/AuthContext';
+import { useChat } from '../../contexts/ChatContext';
 import { chatService } from '../../services/chatService';
-import { ApiError } from '../../adapters/httpClient';
-import { notify } from '../../adapters/notify';
-import type {
-  ChatMessageResponse,
-  ChatSummaryResponse,
-} from '../../interfaces/chat';
 
 const formatTime = (isoDate: string) =>
   new Date(isoDate).toLocaleTimeString('pt-BR', {
@@ -20,22 +14,28 @@ const formatTime = (isoDate: string) =>
   });
 
 export const Chat = () => {
-  const { user } = useAuth();
+  const {
+    chats,
+    activeChatId,
+    activeChat,
+    messages,
+    inputValue,
+    setInputValue,
+    isLoadingChats,
+    isLoadingHistory,
+    isThinking,
+    selectChat,
+    newChat,
+    renameChat,
+    deleteChat,
+    sendMessage,
+  } = useChat();
 
-  const [chats, setChats] = useState<ChatSummaryResponse[]>([]);
-  const [activeChatId, setActiveChatId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessageResponse[]>([]);
-  const [inputValue, setInputValue] = useState('');
-  const [isLoadingChats, setIsLoadingChats] = useState(true);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
-  const [isThinking, setIsThinking] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const activeChat = chats.find(c => c.id === activeChatId) ?? null;
-
   const [activeModel, setActiveModel] = useState<string>('');
   const [broadcastMessage, setBroadcastMessage] = useState<string>('');
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   // Scroll automático ao receber/enviar mensagens
   useEffect(() => {
@@ -71,145 +71,14 @@ export const Chat = () => {
     };
   }, []);
 
-  // 1. Carrega os chats ativos do usuário ao abrir a página
-  useEffect(() => {
-    if (!user?.id) return;
-
-    const loadChats = async () => {
-      try {
-        setIsLoadingChats(true);
-        const data = await chatService.findActiveByUserId(user.id);
-        setChats(data);
-      } catch (error) {
-        notify.error(
-          error instanceof ApiError
-            ? error.message
-            : 'Não foi possível carregar suas conversas.',
-        );
-      } finally {
-        setIsLoadingChats(false);
-      }
-    };
-
-    loadChats();
-  }, [user?.id]);
-
-  // 2. Seleciona um chat e busca o histórico no backend
   const handleSelectChat = async (id: string) => {
-    setActiveChatId(id);
     setIsSidebarOpen(false);
-
-    try {
-      setIsLoadingHistory(true);
-      const data = await chatService.getHistory(id);
-      setMessages(data.messages);
-    } catch (error) {
-      notify.error(
-        error instanceof ApiError
-          ? error.message
-          : 'Não foi possível carregar o histórico da conversa.',
-      );
-    } finally {
-      setIsLoadingHistory(false);
-    }
+    await selectChat(id);
   };
 
-  // 3. Volta para o modo de nova conversa (o chat só é criado no banco ao enviar a 1ª mensagem)
   const handleNewChat = () => {
-    setActiveChatId(null);
-    setMessages([]);
+    newChat();
     setIsSidebarOpen(false);
-  };
-
-  // 4. Renomeia o título de um chat no backend
-  const handleRenameChat = async (id: string, newTitle: string) => {
-    const trimmed = newTitle.trim();
-    if (!trimmed) return;
-
-    try {
-      await chatService.updateTitle(id, { title: trimmed });
-      setChats(prev =>
-        prev.map(c => (c.id === id ? { ...c, title: trimmed } : c)),
-      );
-      notify.success('Título atualizado.');
-    } catch (error) {
-      notify.error(
-        error instanceof ApiError
-          ? error.message
-          : 'Não foi possível renomear a conversa.',
-      );
-    }
-  };
-
-  // 5. Desativa (soft-delete) um chat no backend
-  const handleDeleteChat = async (id: string) => {
-    try {
-      await chatService.deactivateChat(id);
-      setChats(prev => prev.filter(c => c.id !== id));
-
-      if (activeChatId === id) {
-        setActiveChatId(null);
-        setMessages([]);
-      }
-
-      notify.success('Conversa removida.');
-    } catch (error) {
-      notify.error(
-        error instanceof ApiError
-          ? error.message
-          : 'Não foi possível remover a conversa.',
-      );
-    }
-  };
-
-  // 6. Envia mensagem (cria o chat se for novo, ou continua o existente)
-  const handleSendMessage = async () => {
-    const trimmed = inputValue.trim();
-    if (!trimmed || isThinking) return;
-
-    const tempUserMessage: ChatMessageResponse = {
-      id: `temp-${Date.now()}`,
-      role: 'USER',
-      content: trimmed,
-      createdAt: new Date().toISOString(),
-    };
-
-    // Atualização otimista: mostra a mensagem do usuário imediatamente
-    setMessages(prev => [...prev, tempUserMessage]);
-    setInputValue('');
-    setIsThinking(true);
-
-    try {
-      if (!activeChatId) {
-        const created = await chatService.createChat({ prompt: trimmed });
-        setActiveChatId(created.id);
-        setMessages(created.messages);
-        setChats(prev => [
-          {
-            id: created.id,
-            title: created.title,
-            createdAt: created.createdAt,
-          },
-          ...prev,
-        ]);
-      } else {
-        const updated = await chatService.sendMessage(activeChatId, {
-          prompt: trimmed,
-        });
-        setMessages(updated.messages);
-      }
-    } catch (error) {
-      // Desfaz a mensagem temporária se a requisição falhar
-      setMessages(prev => prev.filter(msg => msg.id !== tempUserMessage.id));
-      setInputValue(trimmed);
-      notify.error(
-        error instanceof ApiError
-          ? error.message
-          : 'Erro ao enviar mensagem para o Sentinel.',
-      );
-    } finally {
-      setIsThinking(false);
-    }
   };
 
   return (
@@ -221,8 +90,8 @@ export const Chat = () => {
         onClose={() => setIsSidebarOpen(false)}
         onNewChat={handleNewChat}
         onSelectChat={handleSelectChat}
-        onDeleteChat={handleDeleteChat}
-        onRenameChat={handleRenameChat}
+        onDeleteChat={deleteChat}
+        onRenameChat={renameChat}
       />
 
       <main className='flex min-h-0 flex-1 flex-col bg-neutral-950'>
@@ -230,9 +99,7 @@ export const Chat = () => {
           title={activeChat?.title ?? 'Nova Conversa'}
           activeModel={activeModel}
           onOpenSidebar={() => setIsSidebarOpen(true)}
-          onDeleteActiveChat={() =>
-            activeChat && handleDeleteChat(activeChat.id)
-          }
+          onDeleteActiveChat={() => activeChat && deleteChat(activeChat.id)}
         />
 
         {broadcastMessage && (
@@ -292,7 +159,7 @@ export const Chat = () => {
           value={inputValue}
           isThinking={isThinking}
           onChange={setInputValue}
-          onSend={handleSendMessage}
+          onSend={sendMessage}
         />
       </main>
     </div>
