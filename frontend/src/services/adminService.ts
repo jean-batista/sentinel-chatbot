@@ -64,4 +64,7 @@ export const adminService = {
 
   updateConfigValue: (key: string, value: string) =>
     httpClient.put<void>(`/api/v1/configs/${key}`, { value }),
+
+  getOllamaModels: () =>
+    httpClient.get<string[]>('/api/v1/configs/ollama/models'),
 };

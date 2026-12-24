@@ -1,11 +1,14 @@
 package com.jeanbatista.sentinel.services;
 
+import com.jeanbatista.sentinel.clients.OllamaClient;
 import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import com.jeanbatista.sentinel.domain.model.SystemConfig;
 import com.jeanbatista.sentinel.domain.repositories.SystemConfigRepository;
 import com.jeanbatista.sentinel.dto.request.UpdateConfigRequestDto;
+import com.jeanbatista.sentinel.dto.response.PublicConfigResponseDto;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +19,9 @@ public class SystemConfigService {
 
     @Autowired
     private SystemConfigRepository repository;
+
+    @Autowired
+    private OllamaClient ollamaClient;
 
     @Transactional(readOnly = true)
     public String getConfigValue(SystemConfigKey key, String defaultValue) {
@@ -50,9 +56,29 @@ public class SystemConfigService {
         repository.save(config);
     }
 
+    public PublicConfigResponseDto getPublicConfigs() {
+        String activeModel = getConfigValue(
+                SystemConfigKey.ACTIVE_MODEL,
+                "llama3.2:3b"
+        );
+        String broadcastMessage = getConfigValue(
+                SystemConfigKey.SYSTEM_BROADCAST_MSG,
+                ""
+        );
+        return new PublicConfigResponseDto(activeModel, broadcastMessage);
+    }
+
     @Transactional(readOnly = true)
     public List<SystemConfig> findAll() {
         return repository.findAll();
+    }
+
+    public List<String> getAvailableOllamaModels() {
+        String endpoint = getConfigValue(
+                SystemConfigKey.OLLAMA_ENDPOINT,
+                "http://localhost:11434"
+        );
+        return ollamaClient.listAvailableModels(endpoint);
     }
 
 }

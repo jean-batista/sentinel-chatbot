@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/configs")
@@ -44,15 +45,12 @@ public class SystemConfigController implements SystemConfigControllerDocs {
 
     @GetMapping("/public")
     public ResponseEntity<PublicConfigResponseDto> getPublicConfigs() {
-        String activeModel = systemConfigService.getConfigValue(
-                SystemConfigKey.ACTIVE_MODEL,
-                "llama3.2:3b"
-        );
-        String broadcastMessage = systemConfigService.getConfigValue(
-                SystemConfigKey.SYSTEM_BROADCAST_MSG,
-                ""
-        );
-        return ResponseEntity.ok(new PublicConfigResponseDto(activeModel, broadcastMessage));
+        return ResponseEntity.ok(systemConfigService.getPublicConfigs());
+    }
+
+    @GetMapping("/ollama/models")
+    public ResponseEntity<List<String>> getAvailableOllamaModels() {
+        return ResponseEntity.ok(systemConfigService.getAvailableOllamaModels());
     }
 
 }

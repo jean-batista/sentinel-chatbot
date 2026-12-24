@@ -17,6 +17,13 @@ const INITIAL_CONFIGS: ConfigMap = {
   SYSTEM_BROADCAST_MSG: '',
 };
 
+const FALLBACK_MODELS = [
+  { value: 'llama3.2', label: 'Llama 3.2 3B (Padrão)' },
+  { value: 'llama3.2:1b', label: 'Llama 3.2 1B (Leve)' },
+  { value: 'mistral', label: 'Mistral 7B (Avançado)' },
+  { value: 'phi3:mini', label: 'Phi-3 Mini (Ultra Leve)' },
+];
+
 export const AdminSettingsTab = ({
   onNotify,
 }: {
@@ -24,6 +31,7 @@ export const AdminSettingsTab = ({
 }) => {
   const { isSuperAdmin } = useAuth();
   const [configs, setConfigs] = useState<ConfigMap>(INITIAL_CONFIGS);
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [savingKey, setSavingKey] = useState<SystemConfigKey | null>(null);
 
@@ -50,7 +58,17 @@ export const AdminSettingsTab = ({
       }
     };
 
+    const loadModels = async () => {
+      try {
+        const models = await adminService.getOllamaModels();
+        setAvailableModels(models);
+      } catch {
+        setAvailableModels([]);
+      }
+    };
+
     loadConfigs();
+    loadModels();
   }, []);
 
   const saveConfig = async (
@@ -78,6 +96,20 @@ export const AdminSettingsTab = ({
   };
 
   const maintenanceMode = configs.MAINTENANCE_MODE === 'true';
+
+  const baseModelOptions =
+    availableModels.length > 0
+      ? availableModels.map(model => ({ value: model, label: model }))
+      : FALLBACK_MODELS;
+
+  const modelOptions = baseModelOptions.some(
+    option => option.value === configs.ACTIVE_MODEL,
+  )
+    ? baseModelOptions
+    : [
+        { value: configs.ACTIVE_MODEL, label: configs.ACTIVE_MODEL },
+        ...baseModelOptions,
+      ].filter(option => Boolean(option.value));
 
   if (isLoading) {
     return (
@@ -148,10 +180,11 @@ export const AdminSettingsTab = ({
                 }
                 className='w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-sm focus:border-cyan-500 focus:outline-none disabled:opacity-60'
               >
-                <option value='llama3.2'>Llama 3.2 3B (Padrão)</option>
-                <option value='llama3.2:1b'>Llama 3.2 1B (Leve)</option>
-                <option value='mistral'>Mistral 7B (Avançado)</option>
-                <option value='phi3:mini'>Phi-3 Mini (Ultra Leve)</option>
+                {modelOptions.map(model => (
+                  <option key={model.value} value={model.value}>
+                    {model.label}
+                  </option>
+                ))}
               </select>
             </div>
 
