@@ -1,7 +1,7 @@
 package com.jeanbatista.sentinel.services;
 
+import com.jeanbatista.sentinel.clients.DynamicOllamaClientHolder;
 import com.jeanbatista.sentinel.domain.enums.MessageRole;
-import com.jeanbatista.sentinel.domain.enums.SystemConfigKey;
 import com.jeanbatista.sentinel.domain.model.Chat;
 import com.jeanbatista.sentinel.domain.model.ChatMessage;
 import com.jeanbatista.sentinel.domain.model.User;
@@ -11,15 +11,14 @@ import com.jeanbatista.sentinel.domain.repositories.UserRepository;
 import com.jeanbatista.sentinel.dto.response.ChatMessageResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatResponseDto;
 import com.jeanbatista.sentinel.dto.response.ChatSummaryResponseDto;
-import com.jeanbatista.sentinel.exceptions.BusinessException;
 import com.jeanbatista.sentinel.exceptions.ResourceNotFoundException;
 import com.jeanbatista.sentinel.mappers.ChatMapper;
 import com.jeanbatista.sentinel.mappers.ChatMessageMapper;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,8 +33,8 @@ import java.util.UUID;
 public class ChatService {
 
     @Autowired
-    private ChatModel chatModel;
-    
+    private DynamicOllamaClientHolder ollamaClientHolder;
+
     @Autowired
     private ChatRepository chatRepository;
     
@@ -44,9 +43,6 @@ public class ChatService {
     
     @Autowired
     private UserRepository userRepository;
-    
-    @Autowired
-    private SystemConfigService systemConfigService;
 
     @Autowired
     private ChatMapper chatMapper;
@@ -86,14 +82,18 @@ public class ChatService {
 
         List<Message> aiPromptMessages = buildAiContext(chatId, userPrompt);
 
-        String activeModel = systemConfigService.getConfigValue(SystemConfigKey.ACTIVE_MODEL, "llama3.2");
+        String activeModel = ollamaClientHolder.getActiveModel();
 
-        ChatResponse aiResponse = chatModel.call(new Prompt(
+        ChatResponse aiResponse = ollamaClientHolder.getChatModel().call(new Prompt(
                 aiPromptMessages,
                 OllamaChatOptions.builder().model(activeModel).build()
         ));
 
-        String assistantContent = aiResponse.getResult().getOutput().getText();
+        Generation result = aiResponse.getResult();
+
+        if(result == null) throw new RuntimeException("Não foi possível receber uma resposta");
+
+        String assistantContent = result.getOutput().getText();
 
         ChatMessage assistantMsg = ChatMessage.builder()
                 .content(assistantContent)
