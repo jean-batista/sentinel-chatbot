@@ -4,6 +4,8 @@ root:
 chat:
   encryption:
     secret-key: ${CHAT_ENCRYPTION_SECRET_KEY}
+  messages:
+    max-content-messages: ${CHAT_MAX_CONTEXT_MESSAGES:20}
 security:
   jwt:
     token:

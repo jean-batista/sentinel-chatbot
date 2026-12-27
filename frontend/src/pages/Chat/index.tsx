@@ -7,12 +7,6 @@ import { ChatInput } from '../../components/ChatInput';
 import { useChat } from '../../contexts/ChatContext';
 import { chatService } from '../../services/chatService';
 
-const formatTime = (isoDate: string) =>
-  new Date(isoDate).toLocaleTimeString('pt-BR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
 export const Chat = () => {
   const {
     chats,
@@ -34,6 +28,25 @@ export const Chat = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeModel, setActiveModel] = useState<string>('');
   const [broadcastMessage, setBroadcastMessage] = useState<string>('');
+
+  const INITIAL_VISIBLE_MESSAGES = 30;
+  const LOAD_MORE_STEP = 30;
+
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_MESSAGES);
+
+  // Reseta a janela visual ao trocar de conversa
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_MESSAGES);
+  }, [activeChatId]);
+
+  // Scroll automático apenas quando o total de mensagens muda ou a IA começa/para de pensar
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages.length, isThinking]);
+
+  const hiddenCount = Math.max(0, messages.length - visibleCount);
+  const visibleMessages =
+    hiddenCount > 0 ? messages.slice(-visibleCount) : messages;
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -128,15 +141,26 @@ export const Chat = () => {
                 </p>
               </div>
             ) : (
-              messages.map(msg => (
-                <ChatMessageBubble
-                  key={msg.id}
-                  message={{
-                    ...msg,
-                    timestamp: formatTime(msg.createdAt),
-                  }}
-                />
-              ))
+              <>
+                {hiddenCount > 0 && (
+                  <div className='flex justify-center pb-2'>
+                    <button
+                      type='button'
+                      onClick={() =>
+                        setVisibleCount(prev => prev + LOAD_MORE_STEP)
+                      }
+                      className='rounded-full border border-neutral-800 bg-neutral-900 px-4 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-cyan-500/40 hover:text-white'
+                    >
+                      Carregar mensagens anteriores ({hiddenCount} oculta
+                      {hiddenCount > 1 ? 's' : ''})
+                    </button>
+                  </div>
+                )}
+
+                {visibleMessages.map(msg => (
+                  <ChatMessageBubble key={msg.id} message={msg} />
+                ))}
+              </>
             )}
 
             {isThinking && (

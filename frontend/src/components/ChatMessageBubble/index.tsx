@@ -1,17 +1,84 @@
 import { Bot, ChevronDown, ChevronUp, User } from 'lucide-react';
-import { useState } from 'react';
-import ReactMarkdown from 'react-markdown';
+import { memo, useState } from 'react';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { ChatMessageResponse } from '../../interfaces/chat';
 
 interface ChatMessageBubbleProps {
-  message: ChatMessageResponse & { timestamp: string };
+  message: ChatMessageResponse;
 }
 
 const LONG_MESSAGE_CHARS = 300;
 const LONG_MESSAGE_LINES = 6;
 
-export const ChatMessageBubble = ({ message }: ChatMessageBubbleProps) => {
+const formatTime = (isoDate: string) => {
+  console.log('createdAt recebido:', isoDate);
+  return new Date(isoDate).toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
+const markdownComponents: Components = {
+  p: ({ children }) => <p className='mb-3 last:mb-0'>{children}</p>,
+  strong: ({ children }) => (
+    <strong className='font-semibold text-white'>{children}</strong>
+  ),
+  ul: ({ children }) => (
+    <ul className='mb-3 list-disc space-y-1 pl-5 last:mb-0'>{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol className='mb-3 list-decimal space-y-1 pl-5 last:mb-0'>{children}</ol>
+  ),
+  li: ({ children }) => <li className='marker:text-cyan-400'>{children}</li>,
+  a: ({ href, children }) => (
+    <a
+      href={href}
+      target='_blank'
+      rel='noreferrer'
+      className='text-cyan-400 underline hover:text-cyan-300'
+    >
+      {children}
+    </a>
+  ),
+  code: ({ className, children, ...props }) => {
+    const isBlock = Boolean(className);
+    return isBlock ? (
+      <code
+        className='block overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-cyan-300'
+        {...props}
+      >
+        {children}
+      </code>
+    ) : (
+      <code
+        className='rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-xs text-cyan-300'
+        {...props}
+      >
+        {children}
+      </code>
+    );
+  },
+  pre: ({ children }) => (
+    <pre className='mb-3 overflow-hidden rounded-lg last:mb-0'>{children}</pre>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className='mb-3 border-l-2 border-cyan-500 pl-3 text-neutral-400 italic last:mb-0'>
+      {children}
+    </blockquote>
+  ),
+  h1: ({ children }) => (
+    <h1 className='mb-2 text-lg font-bold text-white'>{children}</h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className='mb-2 text-base font-semibold text-white'>{children}</h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className='mb-1.5 text-sm font-semibold text-cyan-300'>{children}</h3>
+  ),
+};
+
+export const ChatMessageBubble = memo(({ message }: ChatMessageBubbleProps) => {
   const isUser = message.role === 'USER';
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -80,82 +147,7 @@ export const ChatMessageBubble = ({ message }: ChatMessageBubbleProps) => {
           ) : (
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
-              components={{
-                p: ({ children }) => (
-                  <p className='mb-3 last:mb-0'>{children}</p>
-                ),
-                strong: ({ children }) => (
-                  <strong className='font-semibold text-white'>
-                    {children}
-                  </strong>
-                ),
-                ul: ({ children }) => (
-                  <ul className='mb-3 list-disc space-y-1 pl-5 last:mb-0'>
-                    {children}
-                  </ul>
-                ),
-                ol: ({ children }) => (
-                  <ol className='mb-3 list-decimal space-y-1 pl-5 last:mb-0'>
-                    {children}
-                  </ol>
-                ),
-                li: ({ children }) => (
-                  <li className='marker:text-cyan-400'>{children}</li>
-                ),
-                a: ({ href, children }) => (
-                  <a
-                    href={href}
-                    target='_blank'
-                    rel='noreferrer'
-                    className='text-cyan-400 underline hover:text-cyan-300'
-                  >
-                    {children}
-                  </a>
-                ),
-                code: ({ className, children, ...props }) => {
-                  const isBlock = Boolean(className);
-                  return isBlock ? (
-                    <code
-                      className='block overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-cyan-300'
-                      {...props}
-                    >
-                      {children}
-                    </code>
-                  ) : (
-                    <code
-                      className='rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-xs text-cyan-300'
-                      {...props}
-                    >
-                      {children}
-                    </code>
-                  );
-                },
-                pre: ({ children }) => (
-                  <pre className='mb-3 overflow-hidden rounded-lg last:mb-0'>
-                    {children}
-                  </pre>
-                ),
-                blockquote: ({ children }) => (
-                  <blockquote className='mb-3 border-l-2 border-cyan-500 pl-3 text-neutral-400 italic last:mb-0'>
-                    {children}
-                  </blockquote>
-                ),
-                h1: ({ children }) => (
-                  <h1 className='mb-2 text-lg font-bold text-white'>
-                    {children}
-                  </h1>
-                ),
-                h2: ({ children }) => (
-                  <h2 className='mb-2 text-base font-semibold text-white'>
-                    {children}
-                  </h2>
-                ),
-                h3: ({ children }) => (
-                  <h3 className='mb-1.5 text-sm font-semibold text-cyan-300'>
-                    {children}
-                  </h3>
-                ),
-              }}
+              components={markdownComponents}
             >
               {message.content}
             </ReactMarkdown>
@@ -163,9 +155,11 @@ export const ChatMessageBubble = ({ message }: ChatMessageBubbleProps) => {
         </div>
 
         <span className='px-1 text-[11px] uppercase tracking-wide text-neutral-500'>
-          {isUser ? 'VOCÊ' : 'SENTINEL'} • {message.timestamp}
+          {isUser ? 'VOCÊ' : 'SENTINEL'} • {formatTime(message.createdAt)}
         </span>
       </div>
     </div>
   );
-};
+});
+
+ChatMessageBubble.displayName = 'ChatMessageBubble';
