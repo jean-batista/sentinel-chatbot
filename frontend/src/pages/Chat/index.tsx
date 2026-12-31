@@ -7,6 +7,9 @@ import { ChatInput } from '../../components/ChatInput';
 import { useChat } from '../../contexts/ChatContext';
 import { chatService } from '../../services/chatService';
 
+const INITIAL_VISIBLE_MESSAGES = 30;
+const LOAD_MORE_STEP = 30;
+
 export const Chat = () => {
   const {
     chats,
@@ -28,11 +31,9 @@ export const Chat = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeModel, setActiveModel] = useState<string>('');
   const [broadcastMessage, setBroadcastMessage] = useState<string>('');
-
-  const INITIAL_VISIBLE_MESSAGES = 30;
-  const LOAD_MORE_STEP = 30;
-
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_MESSAGES);
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   // Reseta a janela visual ao trocar de conversa
   useEffect(() => {
@@ -47,13 +48,6 @@ export const Chat = () => {
   const hiddenCount = Math.max(0, messages.length - visibleCount);
   const visibleMessages =
     hiddenCount > 0 ? messages.slice(-visibleCount) : messages;
-
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
-
-  // Scroll automático ao receber/enviar mensagens
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isThinking]);
 
   // Busca o modelo ativo e as mensagens de broadcast
   useEffect(() => {
@@ -107,7 +101,7 @@ export const Chat = () => {
         onRenameChat={renameChat}
       />
 
-      <main className='flex min-h-0 flex-1 flex-col bg-neutral-950'>
+      <main className='flex min-h-0 min-w-0 flex-1 flex-col bg-neutral-950'>
         <ChatHeader
           title={activeChat?.title ?? 'Nova Conversa'}
           activeModel={activeModel}
@@ -121,7 +115,7 @@ export const Chat = () => {
             <span>{broadcastMessage}</span>
           </div>
         )}
-        <section className='min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-8 pb-6 md:px-8'>
+        <section className='min-h-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden px-4 py-8 pb-6 md:px-8'>
           <div className='mx-auto max-w-3xl space-y-6'>
             {isLoadingChats || isLoadingHistory ? (
               <p className='text-center text-sm text-neutral-500'>

@@ -12,16 +12,16 @@ export const Navbar = () => {
 
   return (
     <header className='w-full'>
-      <nav className='mx-auto flex w-full max-w-7xl items-center justify-between px-8 py-6'>
+      <nav className='mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-5 sm:px-8 sm:py-6'>
         {/* Logo */}
         <Link
           to='/'
-          className='flex items-center gap-2 transition hover:opacity-90'
+          className='flex shrink-0 items-center gap-2 transition hover:opacity-90'
         >
           <div className='flex items-center justify-center rounded-lg bg-cyan-500 px-2.5 py-1 shadow-[0_0_15px_rgba(6,182,212,0.5)]'>
             <span className='text-xl font-bold text-black'>S</span>
           </div>
-          <span className='text-xl font-bold uppercase tracking-tight'>
+          <span className='text-lg font-bold uppercase tracking-tight sm:text-xl'>
             Sentinel
           </span>
         </Link>
@@ -41,19 +41,21 @@ export const Navbar = () => {
 
         {/* Botão de ação principal */}
         {isAuthenticated ? (
-          <div className='flex items-center gap-3'>
+          <div className='flex shrink-0 items-center gap-2 sm:gap-3'>
             {canAccessAdmin && (
               <Link
                 to='/admin'
-                className='flex items-center gap-1.5 rounded-full border border-neutral-800 px-4 py-2 text-sm font-medium text-neutral-300 transition hover:border-cyan-500/50 hover:text-cyan-400'
+                aria-label='Painel Admin'
+                title='Admin'
+                className='flex items-center gap-1.5 rounded-full border border-neutral-800 p-2 text-sm font-medium text-neutral-300 transition hover:border-cyan-500/50 hover:text-cyan-400 sm:px-4 sm:py-2'
               >
-                <Shield className='h-4 w-4' />
-                Admin
+                <Shield className='h-4 w-4 shrink-0' />
+                <span className='hidden sm:inline'>Admin</span>
               </Link>
             )}
             <Link
               to='/chat'
-              className='rounded-full bg-cyan-600 px-6 py-2 font-semibold text-white shadow-lg transition-all hover:bg-cyan-500'
+              className='whitespace-nowrap rounded-full bg-cyan-600 px-4 py-2 text-sm font-semibold text-white shadow-lg transition-all hover:bg-cyan-500 sm:px-6 sm:text-base'
             >
               Ir para o Chat
             </Link>
@@ -61,7 +63,7 @@ export const Navbar = () => {
         ) : (
           <Link
             to='/login'
-            className='rounded-full bg-cyan-600 px-6 py-2 font-semibold text-white shadow-lg transition-all hover:bg-cyan-500'
+            className='shrink-0 whitespace-nowrap rounded-full bg-cyan-600 px-5 py-2 text-sm font-semibold text-white shadow-lg transition-all hover:bg-cyan-500 sm:px-6 sm:text-base'
           >
             Login
           </Link>

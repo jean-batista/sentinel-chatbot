@@ -145,7 +145,7 @@ export const ChatSidebar = ({
                 }`}
               >
                 {isEditing ? (
-                  <div className='flex flex-1 items-center gap-1.5'>
+                  <div className='flex w-full min-w-0 items-center gap-1.5'>
                     <input
                       type='text'
                       value={editingTitle}
@@ -155,24 +155,26 @@ export const ChatSidebar = ({
                         if (e.key === 'Escape') cancelEditing();
                       }}
                       autoFocus
-                      className='min-w-0 flex-1 rounded bg-neutral-950 px-2 py-0.5 text-sm text-white outline-none ring-1 ring-cyan-500/50'
+                      className='min-w-0 flex-1 rounded bg-neutral-950 px-2 py-1 text-sm text-white outline-none ring-1 ring-cyan-500/50'
                     />
-                    <button
-                      type='button'
-                      onClick={() => submitEditing(session.id)}
-                      className='cursor-pointer text-cyan-400 transition hover:text-cyan-300'
-                      aria-label='Salvar título'
-                    >
-                      <Check className='h-3.5 w-3.5' />
-                    </button>
-                    <button
-                      type='button'
-                      onClick={cancelEditing}
-                      className='cursor-pointer text-neutral-500 transition hover:text-white'
-                      aria-label='Cancelar edição'
-                    >
-                      <X className='h-3.5 w-3.5' />
-                    </button>
+                    <div className='flex shrink-0 items-center gap-1'>
+                      <button
+                        type='button'
+                        onClick={() => submitEditing(session.id)}
+                        className='cursor-pointer rounded p-1 text-cyan-400 transition hover:bg-cyan-500/10 hover:text-cyan-300'
+                        aria-label='Salvar título'
+                      >
+                        <Check className='h-4 w-4' />
+                      </button>
+                      <button
+                        type='button'
+                        onClick={cancelEditing}
+                        className='cursor-pointer rounded p-1 text-neutral-400 transition hover:bg-white/5 hover:text-white'
+                        aria-label='Cancelar edição'
+                      >
+                        <X className='h-4 w-4' />
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <>
@@ -186,11 +188,11 @@ export const ChatSidebar = ({
                         {session.title}
                       </span>
                     </button>
-                    <div className='ml-2 flex items-center gap-1 opacity-0 transition group-hover:opacity-100'>
+                    <div className='ml-2 flex shrink-0 items-center gap-1.5 opacity-100 transition md:gap-1 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100'>
                       <button
                         type='button'
                         onClick={() => startEditing(session)}
-                        className='cursor-pointer p-0.5 text-neutral-500 transition hover:text-cyan-400'
+                        className='cursor-pointer rounded p-1.5 text-neutral-400 transition hover:text-cyan-400 md:p-0.5 md:text-neutral-500'
                         aria-label='Renomear conversa'
                       >
                         <Pencil className='h-3.5 w-3.5' />
@@ -198,7 +200,7 @@ export const ChatSidebar = ({
                       <button
                         type='button'
                         onClick={() => onDeleteChat(session.id)}
-                        className='cursor-pointer p-0.5 text-neutral-500 transition hover:text-red-400'
+                        className='cursor-pointer rounded p-1.5 text-neutral-400 transition hover:text-red-400 md:p-0.5 md:text-neutral-500'
                         aria-label='Excluir conversa'
                       >
                         <Trash2 className='h-3.5 w-3.5' />

@@ -121,8 +121,10 @@ export const AdminSettingsTab = ({
 
   return (
     <>
-      <header className='px-8 py-10'>
-        <h1 className='text-3xl font-bold'>Configurações do Sistema</h1>
+      <header className='px-4 py-8 sm:px-8 sm:py-10'>
+        <h1 className='text-2xl font-bold sm:text-3xl'>
+          Configurações do Sistema
+        </h1>
         <p className='text-sm text-neutral-500'>
           Gerencie o comportamento do core engine e protocolos de segurança.
         </p>
@@ -133,7 +135,7 @@ export const AdminSettingsTab = ({
         )}
       </header>
 
-      <section className='max-w-5xl space-y-8 px-8 pb-20'>
+      <section className='max-w-5xl space-y-6 px-4 pb-20 sm:space-y-8 sm:px-8'>
         {/* Motor de Inteligência Local */}
         <div className='rounded-3xl border border-white/5 bg-neutral-900/70 p-8 backdrop-blur-md'>
           <h2 className='mb-6 flex items-center gap-3 text-xl font-bold'>
@@ -226,17 +228,17 @@ export const AdminSettingsTab = ({
         </div>
 
         {/* Segurança e Sessão (JWT) */}
-        <div className='rounded-3xl border border-white/5 bg-neutral-900/70 p-8 backdrop-blur-md'>
-          <h2 className='mb-6 flex items-center gap-3 text-xl font-bold'>
-            <Lock className='h-6 w-6 text-cyan-500' />
+        <div className='rounded-3xl border border-white/5 bg-neutral-900/70 p-5 backdrop-blur-md sm:p-8'>
+          <h2 className='mb-6 flex items-center gap-3 text-lg font-bold sm:text-xl'>
+            <Lock className='h-5 w-5 shrink-0 text-cyan-500 sm:h-6 sm:w-6' />
             Segurança e Sessão (JWT)
           </h2>
-          <div className='grid gap-8 md:grid-cols-2'>
-            <div>
+          <div className='grid gap-6 sm:gap-8 md:grid-cols-2'>
+            <div className='min-w-0'>
               <label className='mb-2 ml-1 block text-[10px] font-bold uppercase tracking-widest text-neutral-500'>
                 Expiração do Token (Horas)
               </label>
-              <div className='flex gap-3'>
+              <div className='flex w-full min-w-0 gap-3'>
                 <input
                   type='number'
                   min={1}
@@ -248,7 +250,7 @@ export const AdminSettingsTab = ({
                       JWT_EXPIRATION_HOURS: e.target.value,
                     }))
                   }
-                  className='flex-1 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-sm focus:border-cyan-500 focus:outline-none disabled:opacity-60'
+                  className='min-w-0 flex-1 rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-sm focus:border-cyan-500 focus:outline-none disabled:opacity-60'
                 />
                 <button
                   type='button'
@@ -262,15 +264,15 @@ export const AdminSettingsTab = ({
                       'Tempo de expiração do JWT atualizado.',
                     )
                   }
-                  className='cursor-pointer rounded-xl border border-neutral-700 px-4 py-3 text-xs font-bold uppercase tracking-widest transition hover:border-cyan-500 hover:bg-cyan-500/10 disabled:cursor-not-allowed disabled:opacity-50'
+                  className='shrink-0 cursor-pointer rounded-xl border border-neutral-700 px-4 py-3 text-xs font-bold uppercase tracking-widest transition hover:border-cyan-500 hover:bg-cyan-500/10 disabled:cursor-not-allowed disabled:opacity-50'
                 >
                   Salvar
                 </button>
               </div>
             </div>
 
-            <div className='flex items-center justify-between rounded-2xl border border-neutral-800 bg-neutral-900/50 p-4'>
-              <div>
+            <div className='flex min-w-0 items-center justify-between gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/50 p-4'>
+              <div className='min-w-0'>
                 <p className='text-sm font-bold'>Modo de Manutenção</p>
                 <p className='text-[10px] uppercase text-neutral-500'>
                   Bloqueia acesso de usuários comuns
@@ -288,7 +290,7 @@ export const AdminSettingsTab = ({
                       : 'Modo de manutenção desativado.',
                   )
                 }
-                className='relative h-6 w-10 cursor-pointer rounded-full bg-neutral-800 transition disabled:cursor-not-allowed disabled:opacity-50'
+                className='relative h-6 w-10 shrink-0 cursor-pointer rounded-full bg-neutral-800 transition disabled:cursor-not-allowed disabled:opacity-50'
               >
                 <span
                   className={`absolute top-1 h-4 w-4 rounded-full transition-all ${
@@ -332,7 +334,7 @@ export const AdminSettingsTab = ({
                   'Aviso do sistema atualizado.',
                 )
               }
-              className='cursor-pointer rounded-xl bg-cyan-600 px-8 py-2 text-sm font-bold text-white shadow-lg transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50'
+              className='w-full cursor-pointer rounded-xl bg-cyan-600 px-8 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:py-2'
             >
               {savingKey === 'SYSTEM_BROADCAST_MSG'
                 ? 'Publicando...'

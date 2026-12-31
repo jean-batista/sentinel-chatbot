@@ -93,7 +93,7 @@ export const Register = () => {
             required
             value={formData.firstName}
             onChange={handleChange}
-            placeholder='Jean'
+            placeholder='Nome'
           />
 
           <InputField
@@ -105,7 +105,7 @@ export const Register = () => {
             required
             value={formData.lastName}
             onChange={handleChange}
-            placeholder='Batista'
+            placeholder='Sobrenome'
           />
         </div>
 

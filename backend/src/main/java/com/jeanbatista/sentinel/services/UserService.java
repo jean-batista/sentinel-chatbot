@@ -152,7 +152,7 @@ public class UserService {
 
 
     @Transactional
-    public void promote(UUID id) {
+    public UserInfoResponseDto promote(UUID id) {
         User entity = getActiveUserById(id);
 
         if(entity.getRoles().contains(UserRole.ROLE_SUPER_ADMIN)) {
@@ -164,11 +164,11 @@ public class UserService {
         }
 
         entity.getRoles().add(UserRole.ROLE_ADMIN);
-        repository.save(entity);
+        return mapper.toInfoDto(repository.save(entity));
     }
 
     @Transactional
-    public void demote(UUID id) {
+    public UserInfoResponseDto demote(UUID id) {
         User entity = getActiveUserById(id);
 
         if(!entity.getRoles().contains(UserRole.ROLE_ADMIN)) {
@@ -189,7 +189,7 @@ public class UserService {
             entity.getRoles().remove(UserRole.ROLE_SUPER_ADMIN);
         }
 
-        repository.save(entity);
+        return mapper.toInfoDto(repository.save(entity));
     }
 
     private void update(User entity, UserProfileUpdateRequestDto dto) {

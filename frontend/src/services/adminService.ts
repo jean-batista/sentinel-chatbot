@@ -37,10 +37,10 @@ export const adminService = {
     ),
 
   promoteUser: (id: string) =>
-    httpClient.patch<void>(`/api/v1/admin/users/${id}/promote`),
+    httpClient.patch<UserInfoResponse>(`/api/v1/admin/users/${id}/promote`),
 
   demoteUser: (id: string) =>
-    httpClient.patch<void>(`/api/v1/admin/users/${id}/demote`),
+    httpClient.patch<UserInfoResponse>(`/api/v1/admin/users/${id}/demote`),
 
   reactivateUser: (id: string) =>
     httpClient.patch<void>(`/api/v1/admin/users/${id}/reactivate`),

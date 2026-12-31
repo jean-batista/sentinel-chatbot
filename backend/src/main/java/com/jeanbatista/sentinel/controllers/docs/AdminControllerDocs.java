@@ -51,8 +51,10 @@ public interface AdminControllerDocs {
     @Operation(summary = "Promover um usuário",
             description = "Promove o nível de acesso de um usuário (USER -> ADMIN, ADMIN -> SUPER_ADMIN). Requer ROLE_SUPER_ADMIN.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "204", description = "Usuário promovido com sucesso"),
-            @ApiResponse(responseCode = "400", description = "Regra de negócio violada (ex: usuário já é SUPER_ADMIN)", content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+            @ApiResponse(responseCode = "200", description = "Usuário promovido com sucesso",
+                    content = @Content(schema = @Schema(implementation = UserInfoResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Regra de negócio violada (ex: usuário já é SUPER_ADMIN)",
+                    content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
             @ApiResponse(responseCode = "403", description = "Acesso negado",
                     content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
             @ApiResponse(responseCode = "404", description = "Usuário não encontrado",
@@ -61,12 +63,15 @@ public interface AdminControllerDocs {
                     description = "Não é possível processar a requisição (ex: promover usuário inativo)",
                     content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
     })
-    ResponseEntity<Void> promote(@Parameter(description = "ID do usuário a ser promovido") UUID id);
+    ResponseEntity<UserInfoResponseDto> promote(@Parameter(description = "ID do usuário a ser promovido") UUID id);
 
-    @Operation(summary = "Rebaixar um usuário", description = "Rebaixa o nível de acesso de um usuário (SUPER_ADMIN -> ADMIN, ADMIN -> USER). Requer ROLE_SUPER_ADMIN.")
+    @Operation(summary = "Rebaixar um usuário",
+            description = "Rebaixa o nível de acesso de um usuário (SUPER_ADMIN -> ADMIN, ADMIN -> USER). Requer ROLE_SUPER_ADMIN.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "204", description = "Usuário rebaixado com sucesso"),
-            @ApiResponse(responseCode = "400", description = "Regra de negócio violada (ex: último SUPER_ADMIN)", content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+            @ApiResponse(responseCode = "200", description = "Usuário rebaixado com sucesso",
+                    content = @Content(schema = @Schema(implementation = UserInfoResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Regra de negócio violada (ex: último SUPER_ADMIN)",
+                    content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
             @ApiResponse(responseCode = "403", description = "Acesso negado",
                     content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
             @ApiResponse(responseCode = "404", description = "Usuário não encontrado",
@@ -75,7 +80,7 @@ public interface AdminControllerDocs {
                     description = "Não é possível processar a requisição (ex: rebaixar usuário inativo)",
                     content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
     })
-    ResponseEntity<Void> demote(@Parameter(description = "ID do usuário a ser rebaixado") UUID id);
+    ResponseEntity<UserInfoResponseDto> demote(@Parameter(description = "ID do usuário a ser rebaixado") UUID id);
 
     @Operation(summary = "Desativar um usuário", description = "Desativa a conta de um usuário. Requer ROLE_SUPER_ADMIN.")
     @ApiResponses(value = {

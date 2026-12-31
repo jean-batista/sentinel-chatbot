@@ -44,16 +44,14 @@ public class AdminController implements AdminControllerDocs {
 
     @PatchMapping("/users/{id}/promote")
     @Override
-    public ResponseEntity<Void> promote(@PathVariable UUID id) {
-        userService.promote(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<UserInfoResponseDto> promote(@PathVariable UUID id) {
+        return ResponseEntity.ok(userService.promote(id));
     }
 
     @PatchMapping("/users/{id}/demote")
     @Override
-    public ResponseEntity<Void> demote(@PathVariable UUID id) {
-        userService.demote(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<UserInfoResponseDto> demote(@PathVariable UUID id) {
+        return ResponseEntity.ok(userService.demote(id));
     }
 
     @DeleteMapping("/users/{id}/deactivate")

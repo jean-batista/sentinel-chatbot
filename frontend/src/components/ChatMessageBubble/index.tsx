@@ -11,9 +11,12 @@ interface ChatMessageBubbleProps {
 const LONG_MESSAGE_CHARS = 300;
 const LONG_MESSAGE_LINES = 6;
 
-const formatTime = (isoDate: string) => {
-  console.log('createdAt recebido:', isoDate);
-  return new Date(isoDate).toLocaleTimeString('pt-BR', {
+const formatTime = (isoDate?: string | null) => {
+  if (!isoDate) return '';
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return '';
+
+  return date.toLocaleTimeString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -36,7 +39,7 @@ const markdownComponents: Components = {
       href={href}
       target='_blank'
       rel='noreferrer'
-      className='text-cyan-400 underline hover:text-cyan-300'
+      className='text-cyan-400 underline wrap-break-words hover:text-cyan-300'
     >
       {children}
     </a>
@@ -45,14 +48,14 @@ const markdownComponents: Components = {
     const isBlock = Boolean(className);
     return isBlock ? (
       <code
-        className='block overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-cyan-300'
+        className='block w-full overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-950 p-3 font-mono text-xs text-cyan-300'
         {...props}
       >
         {children}
       </code>
     ) : (
       <code
-        className='rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-xs text-cyan-300'
+        className='rounded bg-neutral-800 px-1.5 py-0.5 font-mono text-xs text-cyan-300 wrap-break-words'
         {...props}
       >
         {children}
@@ -60,7 +63,9 @@ const markdownComponents: Components = {
     );
   },
   pre: ({ children }) => (
-    <pre className='mb-3 overflow-hidden rounded-lg last:mb-0'>{children}</pre>
+    <pre className='mb-3 max-w-full overflow-x-auto rounded-lg last:mb-0'>
+      {children}
+    </pre>
   ),
   blockquote: ({ children }) => (
     <blockquote className='mb-3 border-l-2 border-cyan-500 pl-3 text-neutral-400 italic last:mb-0'>
@@ -101,12 +106,12 @@ export const ChatMessageBubble = memo(({ message }: ChatMessageBubbleProps) => {
       </div>
 
       <div
-        className={`flex max-w-[82%] flex-col gap-1 ${
+        className={`flex min-w-0 max-w-[82%] flex-col gap-1 ${
           isUser ? 'items-end' : 'items-start'
         }`}
       >
         <div
-          className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+          className={`w-full min-w-0 wrap-break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
             isUser
               ? 'rounded-tr-none bg-cyan-600 text-white whitespace-pre-wrap'
               : 'rounded-tl-none border border-neutral-800 bg-neutral-900 text-neutral-200'

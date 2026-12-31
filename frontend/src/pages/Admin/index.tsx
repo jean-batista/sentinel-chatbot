@@ -66,7 +66,10 @@ export const Admin = () => {
         await adminService.reactivateUser(id);
         notify.success('Usuário reativado com sucesso.');
       }
-      await loadUsers();
+
+      setUsers(prev =>
+        prev.map(u => (u.id === id ? { ...u, active: !u.active } : u)),
+      );
     } catch (error) {
       notify.error(
         error instanceof ApiError
@@ -78,9 +81,11 @@ export const Admin = () => {
 
   const handlePromote = async (id: string) => {
     try {
-      await adminService.promoteUser(id);
+      const updated = await adminService.promoteUser(id);
+      setUsers(prev =>
+        prev.map(u => (u.id === id ? mapToAdminUser(updated) : u)),
+      );
       notify.success('Usuário promovido com sucesso.');
-      await loadUsers();
     } catch (error) {
       notify.error(
         error instanceof ApiError
@@ -92,9 +97,11 @@ export const Admin = () => {
 
   const handleDemote = async (id: string) => {
     try {
-      await adminService.demoteUser(id);
+      const updated = await adminService.demoteUser(id);
+      setUsers(prev =>
+        prev.map(u => (u.id === id ? mapToAdminUser(updated) : u)),
+      );
       notify.success('Usuário rebaixado com sucesso.');
-      await loadUsers();
     } catch (error) {
       notify.error(
         error instanceof ApiError
